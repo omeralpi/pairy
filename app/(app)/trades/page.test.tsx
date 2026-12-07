@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { shortWhen } from "@/components/trade/format";
 import { TRADE_STATES } from "@/lib/trade/state-machine";
@@ -82,6 +82,13 @@ describe("TradesPage groups", () => {
 });
 
 describe("TradesPage dispute badge", () => {
+  // Two hours after the dispute was recorded: its 24-hour answer window is open.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-01T12:00:00Z"));
+  });
+  afterEach(() => vi.useRealTimers());
+
   it("shows the answer deadline on a disputed protected trade instead of the flag note", () => {
     const html = render([row({ disputed: true, disputeRecordedAt: recorded, disputedAt: recorded })]);
     expect(html).toContain(`Dispute open: answer by ${shortWhen(new Date("2026-12-02T10:00:00Z"))}`);
