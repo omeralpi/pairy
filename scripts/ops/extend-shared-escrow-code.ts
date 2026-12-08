@@ -22,7 +22,7 @@
 // for those that expire before TARGET (2027-01-10 00:00 UTC, day 30 plus
 // margin). Changes nothing unless --apply is given. With --apply, a fresh
 // Friendbot account whose key exists only in memory signs and sends it, if the
-// fee is at most 20 XLM; every entry is then read back. Extending a TTL is
+// fee is at most 40 XLM (O-51); every entry is then read back. Extending a TTL is
 // open to anyone: it moves no funds and needs no contract's authorization.
 // Re-runnable: only entries that are short are extended. Each applied run is
 // appended to scripts/evidence/out/extend-shared-escrow-code.json.
@@ -56,7 +56,7 @@ import { readOut, writeOut } from "../evidence/record";
 import { EVIDENCE_ESCROWS, TARGET, escrowEntries, instanceOf, twSharedEntries } from "./extend-targets";
 
 const LEDGER_SECONDS = 5;
-const MAX_FEE_STROOPS = 200_000_000n; // 20 XLM
+const MAX_FEE_STROOPS = 400_000_000n; // 40 XLM (O-51: testnet rent roughly doubled; the new escrow code alone costs about 28 XLM)
 /** Circle's testnet EURC (home domain circle.com). lib/stellar/assets.ts brings it to this branch with merge M2. */
 const EURC_ISSUER = "GB3Q6QDZYTHWT7E5PVS3W7FUT5GVAFC5KSZFFLPU25GO7VTC3NM2ZTVO";
 const EURC_SAC = new Asset("EURC", EURC_ISSUER).contractId(NETWORK_PASSPHRASE);
