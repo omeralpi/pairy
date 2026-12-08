@@ -18,7 +18,17 @@ import {
 import { NETWORK_PASSPHRASE } from "@/lib/stellar/settlement";
 import { fromStroops } from "@/lib/trade/amount";
 
-import { DISPUTE_REASON, ESCROW_XLM_NEED, TW_ESCROW_WASM_HASH, TW_FACTORY_CONTRACT_ID, TW_FEE_ADDRESS, USDC_SAC } from "./config";
+import {
+  DISPUTE_REASON,
+  ESCROW_XLM_NEED,
+  TW_EARLIER_ESCROW_WASM_HASH,
+  TW_EARLIER_FACTORY_CONTRACT_ID,
+  TW_EARLIER_UNTIL,
+  TW_ESCROW_WASM_HASH,
+  TW_FACTORY_CONTRACT_ID,
+  TW_FEE_ADDRESS,
+  USDC_SAC,
+} from "./config";
 import { netAfterFee } from "./fee";
 import { checkEscrowTerms, termsOfEscrow, type EscrowTerms } from "./terms";
 
@@ -135,6 +145,20 @@ export function deriveEscrowId(d: DecodedCall): string {
   return StrKey.encodeContract(hash(preimage.toXDR()));
 }
 
+/**
+ * The factory and escrow code a deploy must use, as of `at` (WP-48): the ones
+ * Trustless Work handed out before its switch on 2026-11-26, its current ones
+ * from then on. A deploy is checked as of now before anyone signs it and as of
+ * its ledger's close time once it landed, so an escrow created before the
+ * switch still reads back as created, and no new one is created through the
+ * earlier factory.
+ */
+export function deployPins(at: Date): { factory: string | null; wasmHash: string | null } {
+  return at < TW_EARLIER_UNTIL
+    ? { factory: TW_EARLIER_FACTORY_CONTRACT_ID, wasmHash: TW_EARLIER_ESCROW_WASM_HASH }
+    : { factory: TW_FACTORY_CONTRACT_ID, wasmHash: TW_ESCROW_WASM_HASH };
+}
+
 const ARG_COUNT: Record<EscrowCall, number> = { deploy: 6, fund: 3, release: 3, dispute: 2, resolve: 3 };
 
 /**
@@ -224,11 +248,12 @@ export function validateEscrowCall(d: DecodedCall, e: CallExpectation, now = new
     return problems;
   }
 
+  const pins = deployPins(now);
   // Before WP-11 pins the factory, the deploy is derived from the factory it calls (FIXES F-02).
-  if (e.kind === "deploy" && TW_FACTORY_CONTRACT_ID === null) {
+  if (e.kind === "deploy" && pins.factory === null) {
     console.warn(JSON.stringify({ evt: "escrow.factory_unpinned", factory: d.contractId }));
   }
-  const contract = e.kind === "deploy" ? (TW_FACTORY_CONTRACT_ID ?? d.contractId) : e.contractId;
+  const contract = e.kind === "deploy" ? (pins.factory ?? d.contractId) : e.contractId;
   if (d.contractId !== contract) problems.push(`It calls contract ${d.contractId}, not ${contract}.`);
   if (d.fn !== FN[e.kind]) problems.push(`It calls ${d.fn}, not ${FN[e.kind]}.`);
   if (d.args.length !== ARG_COUNT[e.kind]) problems.push(`It passes ${d.args.length} arguments to ${d.fn}, not ${ARG_COUNT[e.kind]}.`);
@@ -260,8 +285,8 @@ export function validateEscrowCall(d: DecodedCall, e: CallExpectation, now = new
   switch (e.kind) {
     case "deploy": {
       const wasm = d.args[1] instanceof Uint8Array ? hex(d.args[1]) : show(d.args[1]);
-      if (TW_ESCROW_WASM_HASH !== null && wasm !== TW_ESCROW_WASM_HASH) {
-        problems.push(`It installs contract code ${wasm}, not Trustless Work's escrow ${TW_ESCROW_WASM_HASH}.`);
+      if (pins.wasmHash !== null && wasm !== pins.wasmHash) {
+        problems.push(`It installs contract code ${wasm}, not Trustless Work's escrow ${pins.wasmHash}.`);
       }
       if (d.args[3] !== "initialize_escrow") problems.push(`It initialises the escrow with ${show(d.args[3])}, not initialize_escrow.`);
       if (canon(d.args[5]) !== canon([e.admin, d.args[1]])) problems.push("Its constructor arguments are not the admin and the escrow code.");

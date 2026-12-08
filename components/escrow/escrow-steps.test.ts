@@ -142,6 +142,14 @@ describe("termRows: the TermCheckList, from the escrow as this browser read it",
     ]);
   });
 
+  // WP-48: escrows created before Trustless Work's switch on 2026-11-26 keep running its earlier code.
+  it("takes Trustless Work's current and earlier escrow code alike, and only those", () => {
+    const code = (wasmHash: string) => termRows(read({}, {}, wasmHash), terms).find((r) => r.id === "wasm")?.problem;
+    expect(code("06c502e3821749576526013f479a202e03a0f4f827e30db91e6c3b4d0d8e66ae")).toBeNull();
+    expect(code("1231807d01111bee78a846ddacdd0a6cf88b762115e70f5bce16ffabd660e47f")).toBeNull();
+    expect(code("ab".repeat(32))).toMatch(/runs contract code abab/);
+  });
+
   it("marks other contract code, and an escrow that already holds USDC or is no longer open", () => {
     expect(termRows(read({}, {}, "00".repeat(32)), terms).find((r) => r.id === "wasm")?.problem).toMatch(/runs contract code 0000/);
     for (const status of [{ balanceStroops: 1n }, { released: true }, { disputed: true }, { resolved: true }]) {

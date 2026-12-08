@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { StrKey } from "@stellar/stellar-sdk";
+import { Address, StrKey, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { describe, expect, it } from "vitest";
 
 import { docLinks } from "../evidence/archive-collect";
-import { EVIDENCE_ESCROWS, TARGET, escrowEntries } from "./extend-targets";
+import { EVIDENCE_ESCROWS, TARGET, approvedWasmHashOf, escrowEntries, instanceOf, twSharedEntries } from "./extend-targets";
 
 const ROOT = path.join(__dirname, "../..");
 const read = (file: string) => fs.readFileSync(path.join(ROOT, file), "utf8");
@@ -23,6 +23,37 @@ describe("escrowEntries", () => {
     const answered = recorded.calls[0].response.result.entries.map((e: { key: string }) => e.key);
     expect(answered).toEqual(asked);
     expect(escrowEntries(recorded.contractId).map((k) => k.toXDR("base64"))).toEqual(asked);
+  });
+});
+
+describe("twSharedEntries", () => {
+  // WP-48: escrows made before 2026-11-26 keep running the earlier code; new ones run the new code through the new factory.
+  it("are Trustless Work's current and earlier escrow code, and what a deploy reads of the factory it uses now", () => {
+    const code = (hash: string) => xdr.LedgerKey.contractCode(new xdr.LedgerKeyContractCode({ hash: Buffer.from(hash, "hex") })).toXDR("base64");
+    const factory = "CADN2NT4FJ6JSFBFLCRJ7KMXNLQFHLZE2KED2DXUOPO5L5ZSSH42XD3H";
+    expect(twSharedEntries().map((k) => k.toXDR("base64"))).toEqual([
+      code("06c502e3821749576526013f479a202e03a0f4f827e30db91e6c3b4d0d8e66ae"),
+      code("1231807d01111bee78a846ddacdd0a6cf88b762115e70f5bce16ffabd660e47f"),
+      instanceOf(factory).toXDR("base64"),
+      approvedWasmHashOf(factory).toXDR("base64"),
+    ]);
+  });
+
+  // WP-48's deploy through the new factory, as Trustless Work prepared it.
+  it("cover every entry of the new factory that its deploy reads", () => {
+    const { unsignedXdr } = JSON.parse(read("tests/fixtures/tw/wp48-deploy.json")).response.body;
+    const env = xdr.TransactionEnvelope.fromXDR(unsignedXdr, "base64");
+    if (env.type !== "envelopeTypeTx" || env.v1.tx.ext.type !== "sorobanData") throw new Error("not a Soroban transaction");
+    const shared = twSharedEntries().map((k) => k.toXDR("base64"));
+    // Its ["Escrow"] key is read but never written, so there is no entry to keep alive.
+    const live = env.v1.tx.ext.sorobanData.resources.footprint.readOnly.filter(
+      (k) =>
+        k.type === "contractData" &&
+        Address.fromScAddress(k.contractData.contract).toString() === "CADN2NT4FJ6JSFBFLCRJ7KMXNLQFHLZE2KED2DXUOPO5L5ZSSH42XD3H" &&
+        JSON.stringify(scValToNative(k.contractData.key)) !== '["Escrow"]',
+    );
+    expect(live.length).toBe(2);
+    expect(live.map((k) => k.toXDR("base64")).filter((k) => !shared.includes(k))).toEqual([]);
   });
 });
 

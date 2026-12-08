@@ -14,7 +14,7 @@ import { horizon } from "@/lib/stellar/horizon";
 import { NETWORK_PASSPHRASE } from "@/lib/stellar/settlement";
 import { VerifyError } from "@/lib/stellar/verify";
 
-import { ARBITER_ACCOUNT, TW_FACTORY_CONTRACT_ID, TW_FEE_ADDRESS } from "./config";
+import { ARBITER_ACCOUNT, TW_EARLIER_FACTORY_CONTRACT_ID, TW_FEE_ADDRESS } from "./config";
 import { expectedTerms } from "./terms";
 import { EscrowMismatchError, findEscrowTx, verifyEscrowTx } from "./verify";
 
@@ -203,7 +203,7 @@ describe("findEscrowTx", () => {
   const since = new Date("2026-11-24T08:00:00Z");
 
   it("finds the creation account's deploy, and the seller's fund and release, by contract and function", async () => {
-    expect(await findEscrowTx(ADMIN, TW_FACTORY_CONTRACT_ID!, "tw_new_single_release_escrow", since)).toBe(deploy.hash);
+    expect(await findEscrowTx(ADMIN, TW_EARLIER_FACTORY_CONTRACT_ID!, "tw_new_single_release_escrow", since)).toBe(deploy.hash);
     expect(await findEscrowTx(SELLER, ESCROW, "fund_escrow", since)).toBe(fund.hash);
     expect(await findEscrowTx(SELLER, ESCROW, "approve_and_release_milestones", since)).toBe(release.hash);
   });
@@ -211,7 +211,7 @@ describe("findEscrowTx", () => {
   it("finds nothing for another contract, another function, or before notBefore", async () => {
     expect(await findEscrowTx(SELLER, OTHER_ESCROW, "fund_escrow", since)).toBeNull();
     expect(await findEscrowTx(SELLER, ESCROW, "dispute_escrow", since)).toBeNull();
-    expect(await findEscrowTx(ADMIN, TW_FACTORY_CONTRACT_ID!, "tw_new_single_release_escrow", new Date("2026-11-24T08:27:58Z"))).toBeNull();
+    expect(await findEscrowTx(ADMIN, TW_EARLIER_FACTORY_CONTRACT_ID!, "tw_new_single_release_escrow", new Date("2026-11-24T08:27:58Z"))).toBeNull();
   });
 
   it("counts only successful calls the account made itself", async () => {

@@ -26,8 +26,7 @@ import {
   NOTE_MAX,
   PLATFORM_ACCOUNT,
   PROTECTED_WALLET_KINDS,
-  TW_ESCROW_WASM_HASH,
-  TW_FACTORY_CONTRACT_ID,
+  TW_ESCROW_WASM_HASHES,
   TW_FEE_ADDRESS,
   TW_VIEWER_BASE,
   USDC_SAC,
@@ -38,7 +37,7 @@ import { EscrowNotFoundError, readEscrow, readWasmHash } from "@/lib/escrow/read
 import { answerDeadline } from "@/lib/escrow/rule";
 import { checkEscrowTerms, expectedTerms, type EscrowTerms } from "@/lib/escrow/terms";
 import { findEscrowTx, verifyEscrowTx, type EscrowTransfer } from "@/lib/escrow/verify";
-import { decodeEscrowCall, describeEscrowCall, validateEscrowCall, type CallExpectation } from "@/lib/escrow/xdr";
+import { decodeEscrowCall, deployPins, describeEscrowCall, validateEscrowCall, type CallExpectation } from "@/lib/escrow/xdr";
 import { hasTrustline, loadAccount } from "@/lib/stellar/horizon";
 import { VerifyError } from "@/lib/stellar/verify";
 import { fromStroops, toStroops } from "@/lib/trade/amount";
@@ -86,15 +85,17 @@ function recordedEscrow(t: TradeRow): { contractId: string; admin: string } | nu
 }
 
 /**
- * Trustless Work's factory and escrow code, as pinned. After a testnet reset
- * they are null until re-pinned (WP-46), and xdr.ts then checks neither, so no
- * escrow is created or recorded meanwhile.
+ * The factory a deploy must use now, as pinned with its escrow code (xdr.ts
+ * deployPins). After a testnet reset both are null until re-pinned (WP-46),
+ * and xdr.ts then checks neither, so no escrow is created or recorded
+ * meanwhile.
  */
-function pinned(): { factory: string; wasm: string } {
-  if (TW_FACTORY_CONTRACT_ID === null || TW_ESCROW_WASM_HASH === null) {
+function pinned(): { factory: string } {
+  const { factory, wasmHash } = deployPins(new Date());
+  if (factory === null || wasmHash === null) {
     throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Protected trades are paused until Pairy pins Trustless Work's escrow code again." });
   }
-  return { factory: TW_FACTORY_CONTRACT_ID, wasm: TW_ESCROW_WASM_HASH };
+  return { factory };
 }
 
 const termsFor = (t: TradeRow, admin: string): EscrowTerms =>
@@ -423,14 +424,15 @@ export const escrowRouter = createTRPCRouter({
     if (trade.createTx !== null) throw bad("This trade's escrow is already recorded.");
     if (trade.state !== "agreed") throw bad("Only an agreed trade gets an escrow.");
     if (trade.escrowAdmin === null || trade.escrowContractId === null) throw bad("No escrow creation was prepared for this trade.");
-    const { wasm } = pinned();
+    pinned();
     const terms = termsFor(trade, trade.escrowAdmin);
+    // Checked as of its ledger's close time, against the factory and code Trustless Work handed out then (WP-48).
     const landed = await onChain(
       verifyEscrowTx(input.txHash, { kind: "deploy", admin: trade.escrowAdmin, contractId: trade.escrowContractId, terms }),
     );
     const [escrow, wasmHash] = await onChain(Promise.all([readEscrow(landed.contractId), readWasmHash(landed.contractId)]));
     const problems = checkEscrowTerms(escrow.terms, terms).map((p) => p.message);
-    if (wasmHash !== wasm) problems.push(`It runs contract code ${wasmHash}, not Trustless Work's escrow ${wasm}.`);
+    if (!TW_ESCROW_WASM_HASHES.includes(wasmHash)) problems.push(`It runs contract code ${wasmHash}, not Trustless Work's escrow.`);
     if (problems.length) throw bad(`The escrow on Stellar testnet is not this trade's: ${problems.join(" ")}`);
     return transitionTrade(ctx.db, trade.id, { type: "escrowCreate", by: "seller", contractId: landed.contractId, txHash: input.txHash });
   }),

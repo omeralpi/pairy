@@ -19,7 +19,7 @@ import { arbiterResolutions, chatMessages, disputeAnswers, listings, trades, use
 import { createTestDb } from "@/lib/db/test-setup";
 import { ACCEPTANCE_VERSION } from "@/lib/escrow/acceptance";
 import { ARBITER_ACCOUNT, TW_FEE_ADDRESS } from "@/lib/escrow/config";
-import { EscrowNotFoundError, readCodeTtl, readEscrow } from "@/lib/escrow/read";
+import { EscrowNotFoundError, readCodeTtl, readEscrow, readWasmHash } from "@/lib/escrow/read";
 import { expectedTerms } from "@/lib/escrow/terms";
 import { rebuildMaxTime } from "@/lib/escrow/xdr";
 import { horizon, networkDeadline } from "@/lib/stellar/horizon";
@@ -33,6 +33,7 @@ vi.mock("@/lib/escrow/read", async (orig) => ({
   ...(await orig<typeof import("@/lib/escrow/read")>()),
   readEscrow: vi.fn(),
   readCodeTtl: vi.fn(),
+  readWasmHash: vi.fn(),
 }));
 vi.mock("@/lib/stellar/horizon", async (orig) => ({ ...(await orig<typeof import("@/lib/stellar/horizon")>()), networkDeadline: vi.fn() }));
 vi.mock("@/lib/escrow/xdr", async (orig) => ({ ...(await orig<typeof import("@/lib/escrow/xdr")>()), rebuildMaxTime: vi.fn() }));
@@ -127,8 +128,11 @@ type Ttl = { latestLedger: number; instanceLiveUntil: number; escrowLiveUntil: n
 const OPEN_DISPUTE: Status = { disputed: true, released: false, resolved: false, balanceStroops: 50_000_000n };
 /** The escrow code's TTL (WP-14 judge: it lives until ledger 6,305,674). */
 const CODE_LIVE_UNTIL = 6_305_674;
+/** Trustless Work's escrow code before its switch on 2026-11-26, which the HD-3 escrows run, and its code since (WP-48). */
+const EARLIER_CODE = "1231807d01111bee78a846ddacdd0a6cf88b762115e70f5bce16ffabd660e47f";
+const NEW_CODE = "06c502e3821749576526013f479a202e03a0f4f827e30db91e6c3b4d0d8e66ae";
 
-/** What readEscrow and readCodeTtl answer for an exit's escrow: by default its open dispute, with the TTLs the run read before preparing. */
+/** What readEscrow, readWasmHash and readCodeTtl answer for an exit's escrow: by default its open dispute, with the TTLs the run read before preparing. */
 function chainHas(exit: Resolve, status: Partial<Status> = {}, ttl: Partial<Ttl> = {}, codeLiveUntil = CODE_LIVE_UNTIL) {
   const { latestLedger, liveUntilLedgerSeq } = exit.escrowTtl;
   const e = chainOf(exit);
@@ -140,6 +144,7 @@ function chainHas(exit: Resolve, status: Partial<Status> = {}, ttl: Partial<Ttl>
       ttl: { latestLedger, instanceLiveUntil: liveUntilLedgerSeq, escrowLiveUntil: liveUntilLedgerSeq, ...ttl },
     };
   });
+  vi.mocked(readWasmHash).mockResolvedValue(EARLIER_CODE);
   vi.mocked(readCodeTtl).mockResolvedValue({ latestLedger: ttl.latestLedger ?? latestLedger, liveUntil: codeLiveUntil });
 }
 
@@ -593,6 +598,27 @@ describe("arbiter.prepareResolution", () => {
       expect(out.txHash).toBe(BUYER_EXIT.rebuilt.txHash);
       await f.db.update(arbiterResolutions).set({ status: "submitted" }).where(eq(arbiterResolutions.id, out.resolutionId));
     }
+  });
+
+  // WP-48: the HD-3 escrows run Trustless Work's earlier code; escrows made since 2026-11-26 run its new code.
+  it("reads the storage rent of the code the escrow runs, Trustless Work's earlier or current, and refuses any other code", async () => {
+    const t = await disputedTrade(BUYER_EXIT, { seller: true, buyer: true });
+    const ask = () => f.as(OMER).arbiter.prepareResolution({ tradeId: t.id });
+    for (const code of [EARLIER_CODE, NEW_CODE]) {
+      atPrepare(BUYER_EXIT);
+      vi.mocked(readWasmHash).mockResolvedValue(code);
+      const out = await ask();
+      expect(readWasmHash).toHaveBeenLastCalledWith(BUYER_EXIT.escrow.contractId);
+      expect(readCodeTtl).toHaveBeenLastCalledWith(code);
+      await f.db.update(arbiterResolutions).set({ status: "submitted" }).where(eq(arbiterResolutions.id, out.resolutionId));
+    }
+    const asked = vi.mocked(twCall).mock.calls.length;
+    vi.mocked(readWasmHash).mockResolvedValue("ab".repeat(32));
+    await expect(ask()).rejects.toMatchObject({
+      code: "BAD_REQUEST",
+      message: `The escrow runs contract code ${"ab".repeat(32)}, not Trustless Work's escrow, so Pairy does not resolve it.`,
+    });
+    expect(vi.mocked(twCall).mock.calls.length).toBe(asked);
   });
 
   it("refuses when the arbiter account fails O-17's preflight, counting only signers at weight 1 or more", async () => {

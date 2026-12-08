@@ -35,15 +35,34 @@ export const USDC_SAC = "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAM
 
 /**
  * Trustless Work's escrow factory, the escrow code it installs, and the
- * address its 0.3% fee goes to, as the Gate D2 release found them on testnet
- * (scripts/evidence/out/escrow-release-real.json; first seen in WP-03's
- * escrows). lib/escrow/xdr.ts refuses any deploy, release or resolution that
- * differs. After a testnet reset each may change and is re-pinned (WP-46);
- * while one is null, xdr.ts does not check it (FIXES F-02, F-10).
+ * address its 0.3% fee goes to. The factory and code are the ones Trustless
+ * Work hands out since 2026-11-26 (WP-48): its viewer repo lists them
+ * (docs/CCTP_INTEGRATION.md), and trustlesswork-smart-contract-stellar 95c08ce
+ * builds to this hash. The fee address is the one the Gate D2 release found
+ * (scripts/evidence/out/escrow-release-real.json). lib/escrow/xdr.ts refuses
+ * any deploy, release or resolution that differs. After a testnet reset each
+ * may change and is re-pinned (WP-46); while one is null, xdr.ts does not
+ * check it (FIXES F-02, F-10).
  */
-export const TW_FACTORY_CONTRACT_ID: string | null = "CCYOZX2IZBMFWN5MIMGQ7GAND7KSAIRCEC3LQSUS5CTSJ6SKKTTYL7GL";
-export const TW_ESCROW_WASM_HASH: string | null = "1231807d01111bee78a846ddacdd0a6cf88b762115e70f5bce16ffabd660e47f";
+export const TW_FACTORY_CONTRACT_ID: string | null = "CADN2NT4FJ6JSFBFLCRJ7KMXNLQFHLZE2KED2DXUOPO5L5ZSSH42XD3H";
+export const TW_ESCROW_WASM_HASH: string | null = "06c502e3821749576526013f479a202e03a0f4f827e30db91e6c3b4d0d8e66ae";
 export const TW_FEE_ADDRESS: string | null = "GDDL743M3SOW6GN4HOAKU5ACA7QN36ERFBXNHY5BS7HOR2DPOSGMRCYF";
+
+/**
+ * The factory and code Trustless Work handed out before, as the Gate D2
+ * release found them, until its new factory went live on 2026-11-26 at
+ * TW_EARLIER_UNTIL. Every escrow created before then still runs this code,
+ * and Pairy reads, funds, releases, disputes and resolves it as before. A
+ * deploy through this factory passes only as of a time before
+ * TW_EARLIER_UNTIL (xdr.ts deployPins), so no new escrow is created through
+ * it. Null after a testnet reset, like the pins above (WP-46).
+ */
+export const TW_EARLIER_FACTORY_CONTRACT_ID: string | null = "CCYOZX2IZBMFWN5MIMGQ7GAND7KSAIRCEC3LQSUS5CTSJ6SKKTTYL7GL";
+export const TW_EARLIER_ESCROW_WASM_HASH: string | null = "1231807d01111bee78a846ddacdd0a6cf88b762115e70f5bce16ffabd660e47f";
+export const TW_EARLIER_UNTIL = new Date("2026-11-26T19:17:43Z");
+
+/** The code an existing escrow may run: Trustless Work's current escrow code, or its earlier one. */
+export const TW_ESCROW_WASM_HASHES: readonly string[] = [TW_ESCROW_WASM_HASH, TW_EARLIER_ESCROW_WASM_HASH].filter((h): h is string => h !== null);
 
 /**
  * Who the escrow names as service provider (DECISIONS 3). The seller alone

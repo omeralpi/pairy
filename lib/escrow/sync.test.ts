@@ -232,6 +232,39 @@ describe("syncProtectedTrade: a step that landed but was never reported is recor
     expect(await remaining(t.id)).toBe("95.0000000");
   });
 
+  // WP-48: an escrow created through Trustless Work's new factory runs its new code; the code says where to look.
+  it("finds a creation nobody reported through Trustless Work's new factory, and follows WP-48's escrow through its fund to its release", async () => {
+    const run: { steps: Record<"deploy" | "fund" | "release", Recorded>; accounts: Record<string, { account: string; operations: Record<string, any>[] }> } =
+      fixture("horizon", "wp48-release");
+    for (const s of Object.values(run.steps)) {
+      txs[s.hash] = structuredClone(s.transaction);
+      opsByTx[s.hash] = structuredClone(s.operations);
+    }
+    for (const a of Object.values(run.accounts)) opsByAccount[a.account] = structuredClone(a.operations);
+    // WP-48's release run (scripts/evidence/out/escrow-release-real.json, second run).
+    const parties = {
+      seller: run.accounts.seller.account,
+      buyer: "GBAWPZNWUONPFUJQ5TBTHWYSUBACCTCVNLEG3UVF42KJKZJBKVNJYPFO",
+      admin: run.accounts.creation.account,
+      contractId: "CCHDN7UWR3AINQ6OBXIS3NUCI3CSHSFHPVP3MWZ2PP74HT4TEBNH3F5G",
+    };
+    await d.insert(users).values([parties.seller, parties.buyer].map((publicKey) => ({ publicKey })));
+    vi.setSystemTime(new Date("2026-12-08T08:00:00Z"));
+    const t = await protectedTrade(parties, { createdAt: new Date("2026-12-08T07:20:00Z") });
+    chainRecorded(...fixture("soroban-rpc", "wp48-release").calls);
+    expect(await syncProtectedTrade(d, t)).toMatchObject({
+      state: "released",
+      createTx: run.steps.deploy.hash,
+      fundTx: run.steps.fund.hash,
+      releaseTx: run.steps.release.hash,
+    });
+    expect(await events(t.id)).toEqual([
+      ["escrowCreate", "seller", run.steps.deploy.hash],
+      ["fund", "seller", run.steps.fund.hash],
+      ["release", "seller", run.steps.release.hash],
+    ]);
+  });
+
   it("records a creation whose escrow Soroban RPC still shows but has archived (C-3: archived is not gone)", async () => {
     const t = await protectedTrade(GATE_TRADE, {});
     // Soroban RPC sends liveUntilLedgerSeq 0 for an archived entry, and still returns it.

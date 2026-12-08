@@ -10,9 +10,11 @@
 //
 // Which entries: the Soroban entries in the footprints of the deploy, fund,
 // release, dispute and resolve calls Trustless Work prepared
-// (tests/fixtures/tw) that serve more than one escrow, plus the pinned factory,
-// escrow code and USDC contract (lib/escrow/config.ts) and the EURC contract's
-// instance; and each EVIDENCE_ESCROWS escrow's instance, ["Escrow"] entry and
+// (tests/fixtures/tw) that serve more than one escrow, plus Trustless Work's
+// current and earlier escrow code and what a deploy reads of its pinned
+// factory (WP-48, extend-targets.ts twSharedEntries), the USDC contract
+// (lib/escrow/config.ts) and the EURC contract's instance; and each
+// EVIDENCE_ESCROWS escrow's instance, ["Escrow"] entry and
 // USDC balance entry (extend-targets.ts). Any other escrow's own entries are
 // left to its trade (WP-14's decision in docs/phase2-gates.md).
 //
@@ -46,12 +48,12 @@ import {
   type Transaction,
 } from "@stellar/stellar-sdk";
 
-import { TW_ESCROW_WASM_HASH, TW_FACTORY_CONTRACT_ID, USDC_SAC } from "../../lib/escrow/config";
+import { TW_EARLIER_FACTORY_CONTRACT_ID, TW_ESCROW_WASM_HASHES, TW_FACTORY_CONTRACT_ID, USDC_SAC } from "../../lib/escrow/config";
 import { explorerAccountUrl, explorerTxUrl, soroban } from "../../lib/stellar/horizon";
 import { NETWORK_PASSPHRASE } from "../../lib/stellar/settlement";
 import { freshAccount, latestLedger, signAndSubmit, sourceAccount, txRecord } from "../../tests/integration/testnet";
 import { readOut, writeOut } from "../evidence/record";
-import { EVIDENCE_ESCROWS, TARGET, escrowEntries, instanceOf } from "./extend-targets";
+import { EVIDENCE_ESCROWS, TARGET, escrowEntries, instanceOf, twSharedEntries } from "./extend-targets";
 
 const LEDGER_SECONDS = 5;
 const MAX_FEE_STROOPS = 200_000_000n; // 20 XLM
@@ -63,18 +65,16 @@ const OUT = "extend-shared-escrow-code";
 
 const NAMES: Record<string, string> = {
   ...(TW_FACTORY_CONTRACT_ID ? { [TW_FACTORY_CONTRACT_ID]: "factory" } : {}),
+  ...(TW_EARLIER_FACTORY_CONTRACT_ID ? { [TW_EARLIER_FACTORY_CONTRACT_ID]: "earlier factory" } : {}),
   [USDC_SAC]: "USDC contract",
   [EURC_SAC]: "EURC contract",
   ...Object.fromEntries(EVIDENCE_ESCROWS.map((id) => [id, `escrow ${id}`])),
 };
 
-const codeOf = (wasmHashHex: string) =>
-  xdr.LedgerKey.contractCode(new xdr.LedgerKeyContractCode({ hash: Buffer.from(wasmHashHex, "hex") }));
-
 function label(key: xdr.LedgerKey): string {
   if (key.type === "contractCode") {
     const h = Buffer.from(key.contractCode.hash.value).toString("hex");
-    return h === TW_ESCROW_WASM_HASH ? `escrow code ${h}` : `contract code ${h}`;
+    return TW_ESCROW_WASM_HASHES.includes(h) ? `escrow code ${h}` : `contract code ${h}`;
   }
   if (key.type !== "contractData") return key.type;
   const c = Address.fromScAddress(key.contractData.contract).toString();
@@ -123,12 +123,7 @@ function sharedFromRecordedCalls(): xdr.LedgerKey[] {
 }
 
 function candidates(): xdr.LedgerKey[] {
-  const pinned = [
-    ...(TW_ESCROW_WASM_HASH ? [codeOf(TW_ESCROW_WASM_HASH)] : []),
-    ...(TW_FACTORY_CONTRACT_ID ? [instanceOf(TW_FACTORY_CONTRACT_ID)] : []),
-    instanceOf(USDC_SAC),
-    instanceOf(EURC_SAC),
-  ];
+  const pinned = [...twSharedEntries(), instanceOf(USDC_SAC), instanceOf(EURC_SAC)];
   const byId = new Map([...pinned, ...sharedFromRecordedCalls(), ...EVIDENCE_ESCROWS.flatMap(escrowEntries)].map((k) => [k.toXDR("base64"), k] as const));
   return [...byId.values()];
 }

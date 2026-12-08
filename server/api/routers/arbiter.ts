@@ -23,10 +23,10 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 
 import { arbiterResolutions, disputeAnswers, trades } from "@/lib/db/schema";
-import { ARBITER_ACCOUNT, RESOLVE_WINDOW_SECONDS, TW_ESCROW_WASM_HASH, TW_FEE_ADDRESS, twViewerUrl } from "@/lib/escrow/config";
+import { ARBITER_ACCOUNT, RESOLVE_WINDOW_SECONDS, TW_ESCROW_WASM_HASH, TW_ESCROW_WASM_HASHES, TW_FEE_ADDRESS, twViewerUrl } from "@/lib/escrow/config";
 import { describeEscrowError } from "@/lib/escrow/errors";
 import { extractSignatures, mergeSignatures, type ArbiterSignature } from "@/lib/escrow/multisig";
-import { readCodeTtl, readEscrow, type EscrowTtl } from "@/lib/escrow/read";
+import { readCodeTtl, readEscrow, readWasmHash, type EscrowTtl } from "@/lib/escrow/read";
 import { answerDeadline, promiseDeadline, resolutionReady, ruleOutcome, type Answer } from "@/lib/escrow/rule";
 import { findEscrowTx, verifyEscrowTx } from "@/lib/escrow/verify";
 import { decodeEscrowCall, describeEscrowCall, onlyMaxTimeChanged, rebuildMaxTime, validateEscrowCall, type CallExpectation } from "@/lib/escrow/xdr";
@@ -349,12 +349,15 @@ export const arbiterRouter = createTRPCRouter({
     if (TW_ESCROW_WASM_HASH === null) {
       throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Protected trades are paused until Pairy pins Trustless Work's escrow code again." });
     }
-    const [escrow, code] = await network(
-      Promise.all([readEscrow(contractId), readCodeTtl(TW_ESCROW_WASM_HASH)]),
+    const [escrow, wasm] = await network(
+      Promise.all([readEscrow(contractId), readWasmHash(contractId)]),
       "Couldn't read the escrow from Stellar testnet; try again in a minute.",
     );
+    // An escrow created before 2026-11-26 runs Trustless Work's earlier code, one created since its current code (WP-48).
+    if (!TW_ESCROW_WASM_HASHES.includes(wasm)) throw bad(`The escrow runs contract code ${wasm}, not Trustless Work's escrow, so Pairy does not resolve it.`);
     if (escrow.status.resolved || escrow.status.released) throw bad("This escrow is already settled on chain; refresh the trade.");
     if (!escrow.status.disputed) throw bad("The escrow on chain is not in dispute; refresh the trade.");
+    const code = await network(readCodeTtl(wasm), "Couldn't read the escrow from Stellar testnet; try again in a minute.");
     const storage = storageProblem(escrow.ttl, code);
     if (storage) throw bad(storage);
 

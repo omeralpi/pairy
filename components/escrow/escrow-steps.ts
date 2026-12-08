@@ -5,7 +5,7 @@
 // (DECISIONS 7), and when the button must stay off.
 
 import { shortAddress } from "@/components/listing/format";
-import { TW_ESCROW_WASM_HASH } from "@/lib/escrow/config";
+import { TW_ESCROW_WASM_HASHES } from "@/lib/escrow/config";
 import { readEscrow, readWasmHash } from "@/lib/escrow/read";
 import { checkEscrowTerms, type EscrowStatus, type EscrowTerms } from "@/lib/escrow/terms";
 import { decodeEscrowCall, describeEscrowCall, validateEscrowCall, type CallExpectation } from "@/lib/escrow/xdr";
@@ -54,8 +54,9 @@ export function termRows(read: EscrowRead, expected: EscrowTerms): TermRow[] {
     value: TERMS[id].value(expected),
     problem: problems.find((p) => p.field === id)?.message ?? null,
   }));
+  // Trustless Work's current code, or its earlier one for an escrow created before 2026-11-26 (WP-48).
   // Fail closed: after a testnet reset nothing is pinned until WP-46 pins it again.
-  const code = read.wasmHash === TW_ESCROW_WASM_HASH ? null : `It runs contract code ${read.wasmHash}, not Trustless Work's escrow as Pairy pinned it.`;
+  const code = TW_ESCROW_WASM_HASHES.includes(read.wasmHash) ? null : `It runs contract code ${read.wasmHash}, not Trustless Work's escrow as Pairy pinned it.`;
   const s = read.status;
   const used = [
     s.balanceStroops !== 0n && `It already holds ${fromStroops(s.balanceStroops)} USDC.`,

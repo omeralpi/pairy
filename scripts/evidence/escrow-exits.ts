@@ -82,6 +82,7 @@ import {
   PLATFORM_ACCOUNT,
   RESOLVE_WINDOW_SECONDS,
   TW_ESCROW_WASM_HASH,
+  TW_ESCROW_WASM_HASHES,
   TW_FEE_ADDRESS,
   USDC_SAC,
   twViewerUrl,
@@ -590,8 +591,9 @@ async function handoffRun(arbiter: Arbiter, seller: string, escrow: string | nul
   if (escrow) {
     // Pairy's own state check first (WP-08 carry-over: Trustless Work prepares calls for escrows in the wrong state too).
     const ledger = (await latestLedger()).sequence;
+    // An escrow created before 2026-11-26 runs Trustless Work's earlier code (WP-48).
     const wasmHash = await wasmHashOf(escrow, ledger);
-    check(wasmHash === TW_ESCROW_WASM_HASH, `Escrow ${escrow} runs ${wasmHash}, not ${TW_ESCROW_WASM_HASH}.`);
+    check(TW_ESCROW_WASM_HASHES.includes(wasmHash ?? ""), `Escrow ${escrow} runs ${wasmHash}, not Trustless Work's escrow.`);
     const onChain = await escrowOnChain(escrow, ledger);
     const onlySeller = (role: unknown) => JSON.stringify(role) === JSON.stringify([seller]);
     check(

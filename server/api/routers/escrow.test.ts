@@ -19,7 +19,7 @@ import {
   ARBITER_ACCOUNT,
   PLATFORM_ACCOUNT,
   PROTECTED_WALLET_KINDS,
-  TW_ESCROW_WASM_HASH,
+  TW_EARLIER_ESCROW_WASM_HASH,
   TW_FEE_ADDRESS,
   TW_VIEWER_BASE,
   USDC_SAC,
@@ -160,7 +160,8 @@ beforeEach(() => {
   });
   vi.mocked(verifyEscrowTx).mockReset();
   vi.mocked(findEscrowTx).mockReset().mockResolvedValue(null);
-  vi.mocked(readWasmHash).mockReset().mockResolvedValue(TW_ESCROW_WASM_HASH!);
+  // Gate D2's escrow runs Trustless Work's earlier code (WP-48).
+  vi.mocked(readWasmHash).mockReset().mockResolvedValue(TW_EARLIER_ESCROW_WASM_HASH!);
   chainHas(null);
   log = vi.spyOn(console, "log").mockImplementation(() => {});
 });
@@ -378,6 +379,35 @@ describe("escrow: the happy path to released", () => {
     expect(await f.as(SELLER).escrow.recordCreate({ tradeId: t.id, txHash: HASH.deploy })).toMatchObject({ state: "funded" });
     expect(await f.as(BUYER).escrow.recordFund({ tradeId: t.id, txHash: HASH.fund.toUpperCase() })).toMatchObject({ state: "funded" });
     expect(verifyEscrowTx).not.toHaveBeenCalled();
+  });
+});
+
+// WP-48: Trustless Work hands out a new factory and escrow code since 2026-11-26. Its deploy for WP-48's
+// release run (scripts/evidence/out/escrow-release-real.json, second run), with Pairy's own platform and arbiter.
+describe("escrow: Trustless Work's factory and code since 2026-11-26 (WP-48)", () => {
+  const NEW_DEPLOY = tw("wp48-deploy") as Prepared & { request: { body: { signer: string; roles: { approvers: string[]; receiver: string } } } };
+  const admin = NEW_DEPLOY.request.body.signer;
+  const [seller, buyer] = [NEW_DEPLOY.request.body.roles.approvers[0], NEW_DEPLOY.request.body.roles.receiver];
+  const escrow = NEW_DEPLOY.response.body.contractId!;
+
+  it("creates the escrow through the new factory and records it running the new code", async () => {
+    await f.db.insert(users).values([seller, buyer].map((publicKey) => ({ publicKey })));
+    const [listing] = await f.db.insert(listings).values({ ...f.listing, id: undefined, owner: seller }).returning();
+    Object.assign(accounts, { [seller]: account({ xlm: "100", usdc: "10" }), [buyer]: account({ xlm: "10", usdc: "0" }), [admin]: account({ xlm: "10000" }) });
+    const t = await f.as(buyer).trade.open({ listingId: listing.id, amount: "5", mode: "protected", acceptanceVersion: ACCEPTANCE_VERSION });
+    await f.as(seller).trade.agree({ tradeId: t.id, acceptanceVersion: ACCEPTANCE_VERSION });
+
+    vi.setSystemTime(during(NEW_DEPLOY));
+    prepared(NEW_DEPLOY);
+    await expect(f.as(seller).escrow.prepareCreate({ tradeId: t.id, admin })).resolves.toMatchObject({ contractId: escrow, txHash: NEW_DEPLOY.response.body.txHash });
+
+    vi.mocked(verifyEscrowTx).mockResolvedValueOnce({ createdAt: during(NEW_DEPLOY, 5), signer: admin, contractId: escrow, transfers: [] });
+    chainHas({ terms: expectedTerms({ buyer, seller, amount: "5", escrowAdmin: admin }) });
+    vi.mocked(readWasmHash).mockResolvedValue("06c502e3821749576526013f479a202e03a0f4f827e30db91e6c3b4d0d8e66ae");
+    await expect(f.as(seller).escrow.recordCreate({ tradeId: t.id, txHash: NEW_DEPLOY.response.body.txHash })).resolves.toMatchObject({
+      state: "escrow_created",
+      escrowContractId: escrow,
+    });
   });
 });
 

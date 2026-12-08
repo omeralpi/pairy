@@ -10,7 +10,7 @@ import path from "node:path";
 import { Networks, TransactionBuilder, nativeToScVal, xdr, type Transaction } from "@stellar/stellar-sdk";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ARBITER_ACCOUNT, MILESTONE_DESCRIPTION, PLATFORM_ACCOUNT, TW_ESCROW_WASM_HASH, USDC_SAC } from "./config";
+import { ARBITER_ACCOUNT, MILESTONE_DESCRIPTION, PLATFORM_ACCOUNT, TW_EARLIER_ESCROW_WASM_HASH, USDC_SAC } from "./config";
 import { EscrowNotFoundError, readCodeTtl, readEscrow, readWasmHash } from "./read";
 import { checkEscrowTerms, expectedTerms } from "./terms";
 
@@ -205,7 +205,7 @@ describe("readEscrow", () => {
 describe("readWasmHash", () => {
   it("reads the code the Gate D2 escrow runs from its instance alone: Trustless Work's pinned escrow", async () => {
     const sent = replay(instanceCall);
-    expect(await readWasmHash(gateD2.contractId)).toBe(TW_ESCROW_WASM_HASH);
+    expect(await readWasmHash(gateD2.contractId)).toBe(TW_EARLIER_ESCROW_WASM_HASH);
     expect(sent).toEqual([instanceCall.request]);
   });
 
@@ -226,13 +226,13 @@ describe("readCodeTtl", () => {
   it("reads how long Trustless Work's escrow code stays live, from its code entry alone (WP-14 C-2)", async () => {
     const rec = recording("escrow-code");
     const sent = replay(rec.calls[0]);
-    expect(await readCodeTtl(TW_ESCROW_WASM_HASH!)).toEqual({ latestLedger: 5901258, liveUntil: 6305674 });
+    expect(await readCodeTtl(TW_EARLIER_ESCROW_WASM_HASH!)).toEqual({ latestLedger: 5901258, liveUntil: 6305674 });
     expect(sent).toEqual([rec.calls[0].request]);
   });
 
   it("throws when the code is not on the network", async () => {
     const [call] = recording("escrow-code").calls;
     replay({ request: call.request, response: { ...call.response, result: { entries: [], latestLedger: 5901258 } } });
-    await expect(readCodeTtl(TW_ESCROW_WASM_HASH!)).rejects.toThrow(`Trustless Work's escrow code ${TW_ESCROW_WASM_HASH} is not on Stellar testnet.`);
+    await expect(readCodeTtl(TW_EARLIER_ESCROW_WASM_HASH!)).rejects.toThrow(`Trustless Work's escrow code ${TW_EARLIER_ESCROW_WASM_HASH} is not on Stellar testnet.`);
   });
 });
