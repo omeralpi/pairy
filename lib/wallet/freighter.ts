@@ -23,12 +23,19 @@ function kit() {
   return kitPromise;
 }
 
+/**
+ * The kit's message when freighter-api's isConnected() says no before a call.
+ * It happens with Varial open and unlocked too, and a page refresh fixes it.
+ */
+const KIT_NOT_CONNECTED = "Freighter is not connected";
+
 /** The kit rejects with `{ code, message }` objects; surface them as Errors. */
 async function call<T>(fn: () => Promise<T>): Promise<T> {
   try {
     return await fn();
   } catch (e) {
     const message = (e as { message?: unknown })?.message;
+    if (message === KIT_NOT_CONNECTED) throw new Error("Varial (formerly Freighter) didn't answer. Refresh this page and try again.");
     throw new Error(typeof message === "string" && message ? message : "The request to Varial (formerly Freighter) failed.");
   }
 }
