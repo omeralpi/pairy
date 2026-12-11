@@ -18,7 +18,7 @@ import { VerifyError } from "@/lib/stellar/verify";
 import { toStroops } from "@/lib/trade/amount";
 import { transitionTrade, type Database, type TradeRow } from "@/lib/trade/persist";
 
-import { ARBITER_ACCOUNT, TW_EARLIER_ESCROW_WASM_HASH, TW_EARLIER_FACTORY_CONTRACT_ID, TW_ESCROW_WASM_HASH, TW_FACTORY_CONTRACT_ID } from "./config";
+import { ARBITER_ACCOUNT, TW_ESCROW_PAIRS, TW_ESCROW_WASM_HASH, TW_FACTORY_CONTRACT_ID } from "./config";
 import { EscrowNotFoundError, readEscrow, readWasmHash } from "./read";
 import { checkEscrowTerms, expectedTerms, type EscrowStatus } from "./terms";
 import { findEscrowTx, verifyEscrowTx } from "./verify";
@@ -56,14 +56,14 @@ const termsOf = (t: TradeRow) => expectedTerms({ buyer: t.buyer, seller: t.selle
  * Step 1 (FIXES F-02): the prepared escrow exists, so its creation key's
  * deploy is searched for and checked as escrow.recordCreate checks it. The
  * code the escrow runs says which factory created it: Trustless Work's
- * current one, or its earlier one for an escrow created before 2026-11-26
- * (WP-48).
+ * current one, or an earlier one for an escrow created before a switch
+ * (WP-48, WP-49).
  */
 async function recordCreate(db: Database, t: TradeRow, escrow: Escrow): Promise<TradeRow> {
   const contractId = t.escrowContractId!;
   if (TW_FACTORY_CONTRACT_ID === null || TW_ESCROW_WASM_HASH === null) return unplaced(t, "create", "Trustless Work's escrow code is not pinned.");
   const wasm = await readWasmHash(contractId);
-  const factory = wasm === TW_ESCROW_WASM_HASH ? TW_FACTORY_CONTRACT_ID : wasm === TW_EARLIER_ESCROW_WASM_HASH ? TW_EARLIER_FACTORY_CONTRACT_ID : null;
+  const factory = TW_ESCROW_PAIRS.find((p) => p.wasmHash === wasm)?.factory ?? null;
   if (factory === null) return unplaced(t, "create", `It runs contract code ${wasm}, not Trustless Work's escrow.`);
   // The creation account is fresh, so its history is short; the trade's creation bounds it safely (escrow_prepared_at moves with every prepare).
   const hash = await findEscrowTx(t.escrowAdmin!, factory, "tw_new_single_release_escrow", t.createdAt);

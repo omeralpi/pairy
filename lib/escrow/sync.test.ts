@@ -265,6 +265,48 @@ describe("syncProtectedTrade: a step that landed but was never reported is recor
     ]);
   });
 
+  // WP-49: an escrow created through Trustless Work's third factory runs its third code.
+  it("finds a creation nobody reported through Trustless Work's third factory, and follows WP-49's escrow through its fund to its release", async () => {
+    const run: { steps: Record<"deploy" | "fund" | "release", Recorded>; accounts: Record<string, { account: string; operations: Record<string, any>[] }> } =
+      fixture("horizon", "wp49-release");
+    for (const s of Object.values(run.steps)) {
+      txs[s.hash] = structuredClone(s.transaction);
+      opsByTx[s.hash] = structuredClone(s.operations);
+    }
+    for (const a of Object.values(run.accounts)) opsByAccount[a.account] = structuredClone(a.operations);
+    // WP-49's release run (scripts/evidence/out/escrow-release-real.json, third run).
+    const parties = {
+      seller: run.accounts.seller.account,
+      buyer: "GA4DQHIE2VPW6FGRZOE3S4NDDHXNROAGZVAFMZBMBU7WCT2VFVU5KGDJ",
+      admin: run.accounts.creation.account,
+      contractId: "CBV73EUG3KFY5DTQIN7EV4CKAUX6ILGYNR47633ZTIOYSKBQQMNW2I7W",
+    };
+    await d.insert(users).values([parties.seller, parties.buyer].map((publicKey) => ({ publicKey })));
+    vi.setSystemTime(new Date("2026-12-11T14:00:00Z"));
+    const t = await protectedTrade(parties, { createdAt: new Date("2026-12-11T13:30:00Z") });
+    chainRecorded(...fixture("soroban-rpc", "wp49-release").calls);
+    expect(await syncProtectedTrade(d, t)).toMatchObject({
+      state: "released",
+      createTx: run.steps.deploy.hash,
+      fundTx: run.steps.fund.hash,
+      releaseTx: run.steps.release.hash,
+    });
+    expect(await events(t.id)).toEqual([
+      ["escrowCreate", "seller", run.steps.deploy.hash],
+      ["fund", "seller", run.steps.fund.hash],
+      ["release", "seller", run.steps.release.hash],
+    ]);
+  });
+
+  // WP-49 (WP-48 judge N1): only the code of a factory Trustless Work handed out says where the deploy is.
+  it("leaves a creation whose escrow runs any other code, and searches no factory", async () => {
+    const t = await protectedTrade(GATE_TRADE, {});
+    chainSays({});
+    vi.mocked(readWasmHash).mockResolvedValue("ab".repeat(32));
+    expect(await syncProtectedTrade(d, t)).toMatchObject({ state: "agreed", createTx: null });
+    expect(log.mock.calls.flat().join()).toMatch(new RegExp(`"evt":"sync.unplaced".*runs contract code ${"ab".repeat(32)}, not Trustless Work's escrow`));
+  });
+
   it("records a creation whose escrow Soroban RPC still shows but has archived (C-3: archived is not gone)", async () => {
     const t = await protectedTrade(GATE_TRADE, {});
     // Soroban RPC sends liveUntilLedgerSeq 0 for an archived entry, and still returns it.

@@ -4,7 +4,7 @@
 
 import { Address, xdr } from "@stellar/stellar-sdk";
 
-import { TW_ESCROW_WASM_HASHES, TW_FACTORY_CONTRACT_ID, USDC_SAC } from "../../lib/escrow/config";
+import { TW_ESCROW_PAIRS, TW_ESCROW_WASM_HASHES, USDC_SAC } from "../../lib/escrow/config";
 
 /** Day 30 (2026-12-23, O-46) plus 18 days' margin. */
 export const TARGET = new Date("2027-01-10T00:00:00Z");
@@ -60,13 +60,13 @@ export const approvedWasmHashOf = (factory: string) => persistent(factory, xdr.S
 
 /**
  * Trustless Work's own entries that escrow calls share (O-21): the code each
- * escrow runs, its current code and the earlier one that escrows created
- * before 2026-11-26 still run (WP-48), and what a deploy reads of the factory
- * every new escrow is created through: its instance and its approved code.
+ * escrow runs, its current code and the earlier ones that escrows created
+ * before each switch still run (WP-48, WP-49), and what a deploy reads of each
+ * factory it handed out, newest first: its instance and its approved code.
  */
 export const twSharedEntries = () => [
   ...TW_ESCROW_WASM_HASHES.map(codeOf),
-  ...(TW_FACTORY_CONTRACT_ID ? [instanceOf(TW_FACTORY_CONTRACT_ID), approvedWasmHashOf(TW_FACTORY_CONTRACT_ID)] : []),
+  ...TW_ESCROW_PAIRS.flatMap((p) => (p.factory ? [instanceOf(p.factory), approvedWasmHashOf(p.factory)] : [])),
 ];
 
 /**

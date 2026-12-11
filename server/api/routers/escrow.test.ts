@@ -19,7 +19,6 @@ import {
   ARBITER_ACCOUNT,
   PLATFORM_ACCOUNT,
   PROTECTED_WALLET_KINDS,
-  TW_EARLIER_ESCROW_WASM_HASH,
   TW_FEE_ADDRESS,
   TW_VIEWER_BASE,
   USDC_SAC,
@@ -64,6 +63,8 @@ const SELLER = "GA7GKEVEKUQIGEF25EOULFCI5MUIWAVXSFAELQZECK5DWLIO27SPAP5Y";
 const BUYER = "GB2HNRJNZDLD2FRPS4SKS5Y4HB65IUDI6QSVPID7ZADMLBBQ255TZOYQ";
 const ADMIN = "GCITNS4VZSUWYUGFQJHWOMQR4HN3QNS4DCMC5RXBL6NJOTJ7UGAE5BH5";
 const ESCROW = "CDQOPLC2P7JNMMT62WDCC5EW5ESLFCHSAVQ66X7EWFE7E3QPT674QO34";
+/** The code Gate D2's escrow runs: Trustless Work's earliest (config.ts TW_ESCROW_PAIRS). */
+const GATE_D2_CODE = "1231807d01111bee78a846ddacdd0a6cf88b762115e70f5bce16ffabd660e47f";
 const OTHER_ESCROW = "CCGML7GRKDX42ZYSSXSQYXU7Q5HQ3A6O2SZZPLOYVJY6CROAJHVRYAUN";
 const OMER = "GDRJ7JMJPBAGHKLP5JZJ6S6CP3OZ2ZURM23RBHR2N56MDOFSOOLQLD5Q";
 const ENSAR = "GDH2MGKJYMEZEHR62RRFYGHHK74AQ2AFZKUEP6GWCK5BRFB2A3T2N6J7";
@@ -161,7 +162,7 @@ beforeEach(() => {
   vi.mocked(verifyEscrowTx).mockReset();
   vi.mocked(findEscrowTx).mockReset().mockResolvedValue(null);
   // Gate D2's escrow runs Trustless Work's earlier code (WP-48).
-  vi.mocked(readWasmHash).mockReset().mockResolvedValue(TW_EARLIER_ESCROW_WASM_HASH!);
+  vi.mocked(readWasmHash).mockReset().mockResolvedValue(GATE_D2_CODE);
   chainHas(null);
   log = vi.spyOn(console, "log").mockImplementation(() => {});
 });
@@ -405,6 +406,35 @@ describe("escrow: Trustless Work's factory and code since 2026-11-26 (WP-48)", (
     chainHas({ terms: expectedTerms({ buyer, seller, amount: "5", escrowAdmin: admin }) });
     vi.mocked(readWasmHash).mockResolvedValue("06c502e3821749576526013f479a202e03a0f4f827e30db91e6c3b4d0d8e66ae");
     await expect(f.as(seller).escrow.recordCreate({ tradeId: t.id, txHash: NEW_DEPLOY.response.body.txHash })).resolves.toMatchObject({
+      state: "escrow_created",
+      escrowContractId: escrow,
+    });
+  });
+});
+
+// WP-49: Trustless Work hands out a third factory and escrow code since 2026-12-09. Its deploy for WP-49's
+// release run (scripts/evidence/out/escrow-release-real.json, third run), with Pairy's own platform and arbiter.
+describe("escrow: Trustless Work's factory and code since 2026-12-09 (WP-49)", () => {
+  const THIRD_DEPLOY = tw("wp49-deploy") as Prepared & { request: { body: { signer: string; roles: { approvers: string[]; receiver: string } } } };
+  const admin = THIRD_DEPLOY.request.body.signer;
+  const [seller, buyer] = [THIRD_DEPLOY.request.body.roles.approvers[0], THIRD_DEPLOY.request.body.roles.receiver];
+  const escrow = THIRD_DEPLOY.response.body.contractId!;
+
+  it("creates the escrow through the third factory and records it running the third code", async () => {
+    await f.db.insert(users).values([seller, buyer].map((publicKey) => ({ publicKey })));
+    const [listing] = await f.db.insert(listings).values({ ...f.listing, id: undefined, owner: seller }).returning();
+    Object.assign(accounts, { [seller]: account({ xlm: "100", usdc: "10" }), [buyer]: account({ xlm: "10", usdc: "0" }), [admin]: account({ xlm: "10000" }) });
+    const t = await f.as(buyer).trade.open({ listingId: listing.id, amount: "5", mode: "protected", acceptanceVersion: ACCEPTANCE_VERSION });
+    await f.as(seller).trade.agree({ tradeId: t.id, acceptanceVersion: ACCEPTANCE_VERSION });
+
+    vi.setSystemTime(during(THIRD_DEPLOY));
+    prepared(THIRD_DEPLOY);
+    await expect(f.as(seller).escrow.prepareCreate({ tradeId: t.id, admin })).resolves.toMatchObject({ contractId: escrow, txHash: THIRD_DEPLOY.response.body.txHash });
+
+    vi.mocked(verifyEscrowTx).mockResolvedValueOnce({ createdAt: during(THIRD_DEPLOY, 5), signer: admin, contractId: escrow, transfers: [] });
+    chainHas({ terms: expectedTerms({ buyer, seller, amount: "5", escrowAdmin: admin }) });
+    vi.mocked(readWasmHash).mockResolvedValue("20acea4875ad1fa39b538e922f2561b5df7685cafe871958e87693e6d259b9c3");
+    await expect(f.as(seller).escrow.recordCreate({ tradeId: t.id, txHash: THIRD_DEPLOY.response.body.txHash })).resolves.toMatchObject({
       state: "escrow_created",
       escrowContractId: escrow,
     });

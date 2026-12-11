@@ -131,6 +131,7 @@ const CODE_LIVE_UNTIL = 6_305_674;
 /** Trustless Work's escrow code before its switch on 2026-11-26, which the HD-3 escrows run, and its code since (WP-48). */
 const EARLIER_CODE = "1231807d01111bee78a846ddacdd0a6cf88b762115e70f5bce16ffabd660e47f";
 const NEW_CODE = "06c502e3821749576526013f479a202e03a0f4f827e30db91e6c3b4d0d8e66ae";
+const THIRD_CODE = "20acea4875ad1fa39b538e922f2561b5df7685cafe871958e87693e6d259b9c3";
 
 /** What readEscrow, readWasmHash and readCodeTtl answer for an exit's escrow: by default its open dispute, with the TTLs the run read before preparing. */
 function chainHas(exit: Resolve, status: Partial<Status> = {}, ttl: Partial<Ttl> = {}, codeLiveUntil = CODE_LIVE_UNTIL) {
@@ -600,11 +601,11 @@ describe("arbiter.prepareResolution", () => {
     }
   });
 
-  // WP-48: the HD-3 escrows run Trustless Work's earlier code; escrows made since 2026-11-26 run its new code.
+  // WP-48, WP-49: the HD-3 escrows run Trustless Work's earliest code; escrows made since 2026-11-26 its second, since 2026-12-09 its third.
   it("reads the storage rent of the code the escrow runs, Trustless Work's earlier or current, and refuses any other code", async () => {
     const t = await disputedTrade(BUYER_EXIT, { seller: true, buyer: true });
     const ask = () => f.as(OMER).arbiter.prepareResolution({ tradeId: t.id });
-    for (const code of [EARLIER_CODE, NEW_CODE]) {
+    for (const code of [EARLIER_CODE, NEW_CODE, THIRD_CODE]) {
       atPrepare(BUYER_EXIT);
       vi.mocked(readWasmHash).mockResolvedValue(code);
       const out = await ask();

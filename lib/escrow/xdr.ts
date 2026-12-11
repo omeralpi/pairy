@@ -21,11 +21,7 @@ import { fromStroops } from "@/lib/trade/amount";
 import {
   DISPUTE_REASON,
   ESCROW_XLM_NEED,
-  TW_EARLIER_ESCROW_WASM_HASH,
-  TW_EARLIER_FACTORY_CONTRACT_ID,
-  TW_EARLIER_UNTIL,
-  TW_ESCROW_WASM_HASH,
-  TW_FACTORY_CONTRACT_ID,
+  TW_ESCROW_PAIRS,
   TW_FEE_ADDRESS,
   USDC_SAC,
 } from "./config";
@@ -146,17 +142,15 @@ export function deriveEscrowId(d: DecodedCall): string {
 }
 
 /**
- * The factory and escrow code a deploy must use, as of `at` (WP-48): the ones
- * Trustless Work handed out before its switch on 2026-11-26, its current ones
- * from then on. A deploy is checked as of now before anyone signs it and as of
- * its ledger's close time once it landed, so an escrow created before the
- * switch still reads back as created, and no new one is created through the
- * earlier factory.
+ * The factory and escrow code a deploy must use, as of `at` (WP-48, WP-49):
+ * the pair Trustless Work was handing out then (config.ts TW_ESCROW_PAIRS). A
+ * deploy is checked as of now before anyone signs it and as of its ledger's
+ * close time once it landed, so an escrow created before a switch still reads
+ * back as created, and no new one is created through an earlier factory.
  */
 export function deployPins(at: Date): { factory: string | null; wasmHash: string | null } {
-  return at < TW_EARLIER_UNTIL
-    ? { factory: TW_EARLIER_FACTORY_CONTRACT_ID, wasmHash: TW_EARLIER_ESCROW_WASM_HASH }
-    : { factory: TW_FACTORY_CONTRACT_ID, wasmHash: TW_ESCROW_WASM_HASH };
+  const { factory, wasmHash } = TW_ESCROW_PAIRS.find((p) => at >= p.servedFrom) ?? TW_ESCROW_PAIRS[TW_ESCROW_PAIRS.length - 1];
+  return { factory, wasmHash };
 }
 
 const ARG_COUNT: Record<EscrowCall, number> = { deploy: 6, fund: 3, release: 3, dispute: 2, resolve: 3 };

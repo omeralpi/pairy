@@ -6,10 +6,10 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { Address, Networks, StrKey, TransactionBuilder, nativeToScVal, xdr, type Transaction } from "@stellar/stellar-sdk";
+import { Address, Networks, StrKey, TransactionBuilder, nativeToScVal, scValToNative, xdr, type Transaction } from "@stellar/stellar-sdk";
 import { describe, expect, it, vi } from "vitest";
 
-import { ARBITER_ACCOUNT, MILESTONE_DESCRIPTION, PLATFORM_ACCOUNT, RESOLVE_WINDOW_SECONDS, USDC_SAC } from "./config";
+import { ARBITER_ACCOUNT, MILESTONE_DESCRIPTION, PLATFORM_ACCOUNT, RESOLVE_WINDOW_SECONDS, TW_FEE_ADDRESS, USDC_SAC } from "./config";
 import type { EscrowTerms } from "./terms";
 import {
   decodeEscrowCall,
@@ -727,6 +727,225 @@ describe("WP-48's runs on Trustless Work's new code: every call Pairy makes pass
   });
 });
 
+// --- WP-49: Trustless Work's third factory and escrow code (2026-12-09) ------------------------------
+// TW's viewer repo lists CD4UZWN7… / 20acea48… as its current testnet factory and code, and
+// trustlesswork-smart-contract-stellar b94f960 builds to that hash. Its first deploy on chain was
+// 9cc4c7ab… at 2026-12-09T14:03:40Z; the last one through CADN2NT4… was at 05:58:15 that day.
+// On 2026-12-11 at 13:21Z pairy.org refused a create through it with LIVE_REFUSAL; nothing was signed.
+
+describe("Trustless Work's factory and escrow code since 2026-12-09 (WP-49)", () => {
+  const LIVE_REFUSAL = [
+    "It calls contract CD4UZWN7MRMW7B6C74F6ES4YMKTZGGN6UBRSDCA5QKNQSRZYS6EPTZEQ, not CADN2NT4FJ6JSFBFLCRJ7KMXNLQFHLZE2KED2DXUOPO5L5ZSSH42XD3H.",
+    "It installs contract code 20acea4875ad1fa39b538e922f2561b5df7685cafe871958e87693e6d259b9c3, not Trustless Work's escrow 06c502e3821749576526013f479a202e03a0f4f827e30db91e6c3b4d0d8e66ae.",
+  ];
+  const THIRD = { factory: "CD4UZWN7MRMW7B6C74F6ES4YMKTZGGN6UBRSDCA5QKNQSRZYS6EPTZEQ", wasm: "20acea4875ad1fa39b538e922f2561b5df7685cafe871958e87693e6d259b9c3" };
+  const SECOND = { factory: "CADN2NT4FJ6JSFBFLCRJ7KMXNLQFHLZE2KED2DXUOPO5L5ZSSH42XD3H", wasm: "06c502e3821749576526013f479a202e03a0f4f827e30db91e6c3b4d0d8e66ae" };
+  const SWITCH = new Date("2026-12-09T14:03:40Z");
+  // The rehearsal's R3 deploy through CADN2NT4 (WP-48), sent through another factory and code as a
+  // Trustless Work that lies consistently would; the escrow address follows the factory.
+  const R3 = JSON.parse(readFileSync(path.join(process.cwd(), "tests/fixtures/horizon/wp39r-r3.json"), "utf8"));
+  const r3 = R3.steps.deploy.transaction.envelope_xdr as string;
+  const through = (factory: string, wasm: string, maxTime?: bigint) => {
+    const edit = (escrow?: string) => (tx: Wire) => {
+      for (const c of calls(tx)) {
+        c.contractAddress = scAddress(factory);
+        c.args[1] = scv(Buffer.from(wasm, "hex"));
+        c.args[5].vec[1] = scv(Buffer.from(wasm, "hex"));
+      }
+      if (escrow) subCalls(tx)[0].function.contractFn.contractAddress = scAddress(escrow);
+      if (maxTime !== undefined) tx.cond.timeBounds.maxTime = maxTime;
+    };
+    const escrow = deriveEscrowId(decodeEscrowCall(editedXdr(r3, edit())));
+    return decodeEscrowCall(editedXdr(r3, edit(escrow)));
+  };
+  const admin = "GATP3RBM5O3436DB4UUAUSP35BOVFDDP53I3E72TC7ZQB7D6V6PXBGRF";
+  const seller = "GCOA3OX6JGR3U7P5NR3RTOSEWAKM7QOAGIF5WNGYVBNIZUXJNGECOQM7";
+  const expecting = (d: ReturnType<typeof decodeEscrowCall>): CallExpectation => ({
+    kind: "deploy",
+    admin,
+    contractId: deriveEscrowId(d),
+    terms: {
+      admin,
+      platform: PLATFORM_ACCOUNT,
+      receiver: "GD7CVP7EH4QFILFUX7FOYA7PK6YUCPBRYWXAIWEQLO76KMVACDLJ6UJF",
+      approvers: [seller],
+      releaseSigners: [seller],
+      disputeResolvers: ["GCTEI2CN7HTVEJAFYLUQDIM5JOOC5SG5RGHUOCYBMG6C45FWZA2QQBUG"],
+      serviceProviders: [seller],
+      otherRoles: [],
+      amountStroops: 10_000_000n,
+      platformFeePercent: 0,
+      tokenContract: USDC_SAC,
+      milestones: [{ description: MILESTONE_DESCRIPTION }],
+    },
+  });
+  /** A deploy valid for 200 s from `at`, checked at `at`. */
+  const checkedAt = (factory: string, wasm: string, at: Date) => {
+    const d = through(factory, wasm, BigInt(Math.floor(at.getTime() / 1000) + 200));
+    return validateEscrowCall(d, expecting(d), at);
+  };
+  const factoryOrCode = (problems: string[]) => problems.filter((p) => /^It (calls contract|installs contract code)/.test(p));
+
+  it("refused a deploy through the third factory, while the second was served, with the words pairy.org showed", () => {
+    expect(factoryOrCode(checkedAt(THIRD.factory, THIRD.wasm, new Date(SWITCH.getTime() - 1000)))).toEqual(LIVE_REFUSAL);
+  });
+
+  it("passes a deploy through the third factory and code from the first deploy through it on", () => {
+    expect(checkedAt(THIRD.factory, THIRD.wasm, SWITCH)).toEqual([]);
+    expect(checkedAt(THIRD.factory, THIRD.wasm, new Date("2026-12-11T13:21:00Z"))).toEqual([]);
+  });
+
+  it("takes the second factory and code up to the switch, and refuses them from the switch on: no new escrow is created through them", () => {
+    expect(checkedAt(SECOND.factory, SECOND.wasm, new Date(SWITCH.getTime() - 1000))).toEqual([]);
+    expect(factoryOrCode(checkedAt(SECOND.factory, SECOND.wasm, SWITCH))).toEqual([
+      `It calls contract ${SECOND.factory}, not ${THIRD.factory}.`,
+      `It installs contract code ${SECOND.wasm}, not Trustless Work's escrow ${THIRD.wasm}.`,
+    ]);
+  });
+
+  it("refuses Gate D2's factory and code, and any other, after the switch, naming the third", () => {
+    const now = new Date("2026-12-11T13:21:00Z");
+    refused(checkedAt(FACTORY, "1231807d01111bee78a846ddacdd0a6cf88b762115e70f5bce16ffabd660e47f", now), new RegExp(`calls contract ${FACTORY}, not ${THIRD.factory}`));
+    refused(checkedAt(THIRD.factory, "01".repeat(32), now), new RegExp(`installs contract code 0101\\w*, not Trustless Work's escrow ${THIRD.wasm}`));
+    refused(checkedAt(B.contractId, THIRD.wasm, now), new RegExp(`calls contract ${B.contractId}, not ${THIRD.factory}`));
+  });
+
+  // The third code adds resolve_dispute_cross_chain: the dispute resolver may pay any entry on another
+  // chain. Pairy's arbiter signs only resolve_dispute with its three arguments: one Stellar payee.
+  it("refuses a resolve that would pay out on another chain, with or without a cross-chain entry", () => {
+    const r = read("wp48-exit-resolve-buyer");
+    const resolve: CallExpectation = {
+      kind: "resolve",
+      contractId: r.escrow.contractId,
+      resolver: r.arbiter.account,
+      recipient: r.escrow.recipient,
+      amountStroops: BigInt(r.sacBalanceStroops),
+    };
+    const payout = xdr.ScVal.scvMap([
+      new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol("amount"), val: nativeToScVal(BigInt(r.sacBalanceStroops), { type: "i128" }) }),
+      new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol("destination_domain"), val: nativeToScVal(6, { type: "u32" }) }),
+      new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol("max_fee"), val: nativeToScVal(10_000n, { type: "i128" }) }),
+      new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol("mint_recipient"), val: xdr.ScVal.scvBytes(Buffer.alloc(32, 7)) }),
+    ]);
+    for (const crossChain of [xdr.ScVal.scvVec([]), xdr.ScVal.scvVec([payout])]) {
+      const d = decodeEscrowCall(
+        editedXdr(r.response.body.unsignedXdr, (tx) =>
+          calls(tx).forEach((c) => {
+            c.functionName = "resolve_dispute_cross_chain";
+            c.args.push(crossChain.toXdrObject());
+          }),
+        ),
+      );
+      const problems = validateEscrowCall(d, resolve, new Date(r.at));
+      refused(problems, /calls resolve_dispute_cross_chain, not resolve_dispute\./);
+      refused(problems, /passes 4 arguments to resolve_dispute_cross_chain, not 3\./);
+    }
+  });
+});
+
+// WP-49's runs on the third code, recorded against Trustless Work's API by scripts/evidence/escrow-exits.ts:
+// a release with Pairy's own platform and arbiter (out/escrow-release-real.json, third run), and a buyer's
+// dispute resolved by the test 2-of-2 (out/escrow-dispute-buyer-test.json, fourth run).
+describe("WP-49's runs on Trustless Work's third code: every call Pairy makes passes as Trustless Work prepared it", () => {
+  type Run = Fixture & { request: { body: { signer: string; roles: { approvers: string[]; receiver: string } } } };
+  const deploy: Run = read("wp49-deploy");
+  const { signer: admin, roles } = deploy.request.body;
+  const [seller, buyer, contractId] = [roles.approvers[0], roles.receiver, deploy.response.body.contractId!];
+  const amountStroops = 50_000_000n;
+  const terms: EscrowTerms = {
+    admin,
+    platform: PLATFORM_ACCOUNT,
+    receiver: buyer,
+    approvers: [seller],
+    releaseSigners: [seller],
+    disputeResolvers: [ARBITER_ACCOUNT],
+    serviceProviders: [seller],
+    otherRoles: [],
+    amountStroops,
+    platformFeePercent: 0,
+    tokenContract: USDC_SAC,
+    milestones: [{ description: MILESTONE_DESCRIPTION }],
+  };
+  const expected: Record<string, CallExpectation> = {
+    "wp49-deploy": { kind: "deploy", admin, contractId, terms },
+    "wp49-fund": { kind: "fund", contractId, seller, amountStroops, terms },
+    "wp49-release": { kind: "release", contractId, seller },
+  };
+
+  it.each(Object.keys(expected))("passes %s, through the third factory and on the third code, with Pairy's platform and arbiter", (name) => {
+    expect(validateEscrowCall(decoded(name), expected[name], at(name))).toEqual([]);
+  });
+
+  it("is Trustless Work's deploy through CD4UZWN7… installing 20acea48…", () => {
+    const d = decoded("wp49-deploy");
+    expect(d.contractId).toBe("CD4UZWN7MRMW7B6C74F6ES4YMKTZGGN6UBRSDCA5QKNQSRZYS6EPTZEQ");
+    expect(Buffer.from(d.args[1] as Uint8Array).toString("hex")).toBe("20acea4875ad1fa39b538e922f2561b5df7685cafe871958e87693e6d259b9c3");
+  });
+
+  const dispute = read("wp49-exit-dispute-buyer");
+  const r = read("wp49-exit-resolve-buyer");
+  const resolve: CallExpectation = {
+    kind: "resolve",
+    contractId: r.escrow.contractId,
+    resolver: r.arbiter.account,
+    recipient: r.escrow.recipient,
+    amountStroops: BigInt(r.sacBalanceStroops),
+  };
+
+  // The third code adds resolve_dispute_cross_chain; Trustless Work's API still prepares resolve_dispute for Pairy.
+  it("passes the buyer's dispute and the arbiter's resolve: resolve_dispute, one Stellar payee, the arbiter's own signature (F-04)", () => {
+    const d = decodeEscrowCall(dispute.response.body);
+    expect(validateEscrowCall(d, { kind: "dispute", contractId: r.escrow.contractId, signer: r.escrow.buyer }, new Date(dispute.at))).toEqual([]);
+    const tw = decodeEscrowCall(r.response.body);
+    expect(tw).toMatchObject({ fn: "resolve_dispute", args: [r.arbiter.account, TW_FEE_ADDRESS, { [r.escrow.recipient]: BigInt(r.sacBalanceStroops) }] });
+    expect(validateEscrowCall(tw, { ...resolve, timePolicy: "server-original" }, new Date(r.at))).toEqual([]);
+    expect(tw.authRoots.map((a) => [a.credentials, a.fn, a.subInvocations.length])).toEqual([["source", "resolve_dispute", 0]]);
+  });
+
+  it("re-times only maxTime (O-17) and landed as the re-timed transaction", () => {
+    const maxTime = r.rebuilt.horizonTime + RESOLVE_WINDOW_SECONDS;
+    expect(rebuildMaxTime(r.response.body.unsignedXdr, maxTime)).toEqual({ unsignedXdr: r.rebuilt.unsignedXdr, txHash: r.rebuilt.txHash });
+    expect(onlyMaxTimeChanged(r.response.body.unsignedXdr, r.rebuilt.unsignedXdr)).toBe(true);
+    const checkedAt = new Date(r.rebuilt.horizonTime * 1000);
+    expect(validateEscrowCall(decodeEscrowCall(r.rebuilt), { ...resolve, timePolicy: "browser-rebuilt" }, checkedAt)).toEqual([]);
+    expect(r.landed.hash).toBe(r.rebuilt.txHash);
+    // Each of the test 2-of-2's signers alone was refused before both together landed it.
+    expect(r.singleSignatures.map((x: { hash: string; codes: string[] }) => [x.hash, x.codes])).toEqual([
+      [r.rebuilt.txHash, ["tx_bad_auth"]],
+      [r.rebuilt.txHash, ["tx_bad_auth"]],
+    ]);
+  });
+
+  // What each call reads and writes, by kind: the same on the third code as on the second, so the cross-chain
+  // additions add no entry to a Stellar-only resolve, and the arbiter's rent check reads the escrow's own code.
+  it("reads and writes the same kinds of entries as on the second code, and a resolve reads the escrow's own code", () => {
+    const shape = (unsignedXdr: string) => {
+      const env = xdr.TransactionEnvelope.fromXDR(unsignedXdr, "base64");
+      if (env.type !== "envelopeTypeTx" || env.v1.tx.ext.type !== "sorobanData") return null;
+      const kind = (k: xdr.LedgerKey) =>
+        k.type === "contractData" ? `data ${k.contractData.key.type === "scvLedgerKeyContractInstance" ? "instance" : JSON.stringify(scValToNative(k.contractData.key)).replace(/"[A-Z2-7]{56}"/g, "addr")}` : k.type;
+      const { readOnly, readWrite } = env.v1.tx.ext.sorobanData.resources.footprint;
+      return { readOnly: readOnly.map(kind).sort(), readWrite: readWrite.map(kind).sort() };
+    };
+    for (const [third, second] of [
+      ["wp49-fund", "wp48-fund"],
+      ["wp49-release", "wp48-release"],
+      ["wp49-exit-dispute-buyer", "wp48-exit-dispute-buyer"],
+      ["wp49-exit-resolve-buyer", "wp48-exit-resolve-buyer"],
+    ]) {
+      expect(shape(read(third).response.body.unsignedXdr), third).toEqual(shape(read(second).response.body.unsignedXdr));
+    }
+    const codes = (unsignedXdr: string) => {
+      const env = xdr.TransactionEnvelope.fromXDR(unsignedXdr, "base64");
+      if (env.type !== "envelopeTypeTx" || env.v1.tx.ext.type !== "sorobanData") return [];
+      return env.v1.tx.ext.sorobanData.resources.footprint.readOnly
+        .filter((k) => k.type === "contractCode")
+        .map((k) => Buffer.from(k.contractCode.hash.value).toString("hex"));
+    };
+    expect(codes(r.response.body.unsignedXdr)).toEqual(["20acea4875ad1fa39b538e922f2561b5df7685cafe871958e87693e6d259b9c3"]);
+  });
+});
+
 describe("while the factory, wasm hash and fee address are unpinned (FIXES F-02, F-10)", () => {
   it("checks the fee address and the wasm hash only once pinned, and logs the factory it derived from", async () => {
     vi.resetModules();
@@ -734,8 +953,7 @@ describe("while the factory, wasm hash and fee address are unpinned (FIXES F-02,
       ...(await importOriginal<typeof import("./config")>()),
       TW_FACTORY_CONTRACT_ID: null,
       TW_ESCROW_WASM_HASH: null,
-      TW_EARLIER_FACTORY_CONTRACT_ID: null,
-      TW_EARLIER_ESCROW_WASM_HASH: null,
+      TW_ESCROW_PAIRS: [{ factory: null, wasmHash: null, servedFrom: new Date(0) }],
       TW_FEE_ADDRESS: null,
     }));
     const unpinned = await import("./xdr");

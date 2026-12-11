@@ -36,33 +36,48 @@ export const USDC_SAC = "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAM
 /**
  * Trustless Work's escrow factory, the escrow code it installs, and the
  * address its 0.3% fee goes to. The factory and code are the ones Trustless
- * Work hands out since 2026-11-26 (WP-48): its viewer repo lists them
- * (docs/CCTP_INTEGRATION.md), and trustlesswork-smart-contract-stellar 95c08ce
- * builds to this hash. The fee address is the one the Gate D2 release found
- * (scripts/evidence/out/escrow-release-real.json). lib/escrow/xdr.ts refuses
- * any deploy, release or resolution that differs. After a testnet reset each
- * may change and is re-pinned (WP-46); while one is null, xdr.ts does not
- * check it (FIXES F-02, F-10).
+ * Work hands out since 2026-12-09 (WP-49): its viewer repo lists them
+ * (docs/CCTP_INTEGRATION.md, f58408f), and trustlesswork-smart-contract-stellar
+ * b94f960 builds to this hash. The fee address is the one the Gate D2 release
+ * found (scripts/evidence/out/escrow-release-real.json). lib/escrow/xdr.ts
+ * refuses any deploy, release or resolution that differs. After a testnet
+ * reset each may change and is re-pinned (WP-46); while one is null, xdr.ts
+ * does not check it (FIXES F-02, F-10).
  */
-export const TW_FACTORY_CONTRACT_ID: string | null = "CADN2NT4FJ6JSFBFLCRJ7KMXNLQFHLZE2KED2DXUOPO5L5ZSSH42XD3H";
-export const TW_ESCROW_WASM_HASH: string | null = "06c502e3821749576526013f479a202e03a0f4f827e30db91e6c3b4d0d8e66ae";
+export const TW_FACTORY_CONTRACT_ID: string | null = "CD4UZWN7MRMW7B6C74F6ES4YMKTZGGN6UBRSDCA5QKNQSRZYS6EPTZEQ";
+export const TW_ESCROW_WASM_HASH: string | null = "20acea4875ad1fa39b538e922f2561b5df7685cafe871958e87693e6d259b9c3";
 export const TW_FEE_ADDRESS: string | null = "GDDL743M3SOW6GN4HOAKU5ACA7QN36ERFBXNHY5BS7HOR2DPOSGMRCYF";
 
 /**
- * The factory and code Trustless Work handed out before, as the Gate D2
- * release found them, until its new factory went live on 2026-11-26 at
- * TW_EARLIER_UNTIL. Every escrow created before then still runs this code,
- * and Pairy reads, funds, releases, disputes and resolves it as before. A
- * deploy through this factory passes only as of a time before
- * TW_EARLIER_UNTIL (xdr.ts deployPins), so no new escrow is created through
- * it. Null after a testnet reset, like the pins above (WP-46).
+ * Every factory Trustless Work has handed out, with the code it installs,
+ * newest first, each from the time Trustless Work began handing it out
+ * (WP-48, WP-49): Gate D2's, CADN2NT4's from its creation (no deploy through
+ * it came earlier), and the current one's from the first deploy through it on
+ * chain (9cc4c7ab…; the last through CADN2NT4 was at 05:58:15 that day). A
+ * deploy must use the pair served as of its check (xdr.ts deployPins): now
+ * before anyone signs, its ledger time once it landed. So every escrow
+ * created before a switch still reads back as created, and no new one is
+ * created through an earlier factory. An escrow keeps the code it was created
+ * with, so an existing escrow may run any listed code; any other is refused.
+ * After a testnet reset only the current pair is kept, null until re-pinned
+ * (WP-46).
  */
-export const TW_EARLIER_FACTORY_CONTRACT_ID: string | null = "CCYOZX2IZBMFWN5MIMGQ7GAND7KSAIRCEC3LQSUS5CTSJ6SKKTTYL7GL";
-export const TW_EARLIER_ESCROW_WASM_HASH: string | null = "1231807d01111bee78a846ddacdd0a6cf88b762115e70f5bce16ffabd660e47f";
-export const TW_EARLIER_UNTIL = new Date("2026-11-26T19:17:43Z");
+export const TW_ESCROW_PAIRS: readonly { factory: string | null; wasmHash: string | null; servedFrom: Date }[] = [
+  { factory: TW_FACTORY_CONTRACT_ID, wasmHash: TW_ESCROW_WASM_HASH, servedFrom: new Date("2026-12-09T14:03:40Z") },
+  {
+    factory: "CADN2NT4FJ6JSFBFLCRJ7KMXNLQFHLZE2KED2DXUOPO5L5ZSSH42XD3H",
+    wasmHash: "06c502e3821749576526013f479a202e03a0f4f827e30db91e6c3b4d0d8e66ae",
+    servedFrom: new Date("2026-11-26T19:17:43Z"),
+  },
+  {
+    factory: "CCYOZX2IZBMFWN5MIMGQ7GAND7KSAIRCEC3LQSUS5CTSJ6SKKTTYL7GL",
+    wasmHash: "1231807d01111bee78a846ddacdd0a6cf88b762115e70f5bce16ffabd660e47f",
+    servedFrom: new Date(0),
+  },
+];
 
-/** The code an existing escrow may run: Trustless Work's current escrow code, or its earlier one. */
-export const TW_ESCROW_WASM_HASHES: readonly string[] = [TW_ESCROW_WASM_HASH, TW_EARLIER_ESCROW_WASM_HASH].filter((h): h is string => h !== null);
+/** The code an existing escrow may run: any Trustless Work handed out. */
+export const TW_ESCROW_WASM_HASHES: readonly string[] = TW_ESCROW_PAIRS.map((p) => p.wasmHash).filter((h): h is string => h !== null);
 
 /**
  * Who the escrow names as service provider (DECISIONS 3). The seller alone

@@ -11,8 +11,8 @@
 // Which entries: the Soroban entries in the footprints of the deploy, fund,
 // release, dispute and resolve calls Trustless Work prepared
 // (tests/fixtures/tw) that serve more than one escrow, plus Trustless Work's
-// current and earlier escrow code and what a deploy reads of its pinned
-// factory (WP-48, extend-targets.ts twSharedEntries), the USDC contract
+// current and earlier escrow code and what a deploy reads of each factory it
+// handed out (WP-48, WP-49, extend-targets.ts twSharedEntries), the USDC contract
 // (lib/escrow/config.ts) and the EURC contract's instance; and each
 // EVIDENCE_ESCROWS escrow's instance, ["Escrow"] entry and
 // USDC balance entry (extend-targets.ts). Any other escrow's own entries are
@@ -48,7 +48,7 @@ import {
   type Transaction,
 } from "@stellar/stellar-sdk";
 
-import { TW_EARLIER_FACTORY_CONTRACT_ID, TW_ESCROW_WASM_HASHES, TW_FACTORY_CONTRACT_ID, USDC_SAC } from "../../lib/escrow/config";
+import { TW_ESCROW_PAIRS, TW_ESCROW_WASM_HASHES, TW_FACTORY_CONTRACT_ID, USDC_SAC } from "../../lib/escrow/config";
 import { explorerAccountUrl, explorerTxUrl, soroban } from "../../lib/stellar/horizon";
 import { NETWORK_PASSPHRASE } from "../../lib/stellar/settlement";
 import { freshAccount, latestLedger, signAndSubmit, sourceAccount, txRecord } from "../../tests/integration/testnet";
@@ -65,7 +65,7 @@ const OUT = "extend-shared-escrow-code";
 
 const NAMES: Record<string, string> = {
   ...(TW_FACTORY_CONTRACT_ID ? { [TW_FACTORY_CONTRACT_ID]: "factory" } : {}),
-  ...(TW_EARLIER_FACTORY_CONTRACT_ID ? { [TW_EARLIER_FACTORY_CONTRACT_ID]: "earlier factory" } : {}),
+  ...Object.fromEntries(TW_ESCROW_PAIRS.slice(1).flatMap((p) => (p.factory ? [[p.factory, `earlier factory ${p.factory}`]] : []))),
   [USDC_SAC]: "USDC contract",
   [EURC_SAC]: "EURC contract",
   ...Object.fromEntries(EVIDENCE_ESCROWS.map((id) => [id, `escrow ${id}`])),
