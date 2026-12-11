@@ -1,0 +1,42 @@
+{
+  "archivedAt": "2026-12-11T23:23:42.952Z",
+  "source": "https://soroban-testnet.stellar.org",
+  "contractId": "CD7VRCAJIOPGX7LIV5YRTH7VCWOZD4GEE7N3QHONU6HY23SYAZWXK6LU",
+  "terms": {
+    "admin": "GBRTRNAKMJJEPJCBKKRJ3LFDTMW3LFG64PHCCVZ3WYUCUWRQPKTOUQWJ",
+    "platform": "GAHSTUWNAQ2HJ6FPKEY6OJP6RAX4PHEEAOTB7EAZR4A2KBDGVVK3ISFW",
+    "receiver": "GASS5WTIKFMM5Q2L5W3IWAKZV3RVB22QBTLT2MRBZBNAET6PPRHHZUJJ",
+    "approvers": [
+      "GBUCQHLQUUL73CI5K5YGTL7AGOT3ZX532JR4N2ZQ2S5ILGOTPBJVTCDI"
+    ],
+    "releaseSigners": [
+      "GBUCQHLQUUL73CI5K5YGTL7AGOT3ZX532JR4N2ZQ2S5ILGOTPBJVTCDI"
+    ],
+    "disputeResolvers": [
+      "GCAQSD3CRZVO34O7AJJWVIRKI6HGTOKLG5WSX4WJJTNG3QQ6ZWPAXCPH"
+    ],
+    "serviceProviders": [
+      "GBUCQHLQUUL73CI5K5YGTL7AGOT3ZX532JR4N2ZQ2S5ILGOTPBJVTCDI"
+    ],
+    "otherRoles": [],
+    "amountStroops": "10000000",
+    "platformFeePercent": 0,
+    "tokenContract": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+    "milestones": [
+      {
+        "description": "Cash handed over"
+      }
+    ]
+  },
+  "status": {
+    "disputed": true,
+    "released": false,
+    "resolved": false,
+    "balanceStroops": "10000000"
+  },
+  "ttl": {
+    "latestLedger": 6201554,
+    "instanceLiveUntil": 6703115,
+    "escrowLiveUntil": 6703115
+  }
+}
