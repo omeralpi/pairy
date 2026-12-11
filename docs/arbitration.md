@@ -84,6 +84,18 @@ If either signer key is lost, a disputed trade cannot be settled and its USDC st
   Its own key is at weight 0 and its low, medium and high thresholds are all 2. One transaction set all of this when the account was created ([setup transaction](https://stellar.expert/explorer/testnet/tx/3dfce09cfba34eb32679fd64f7a91fb5ba16575ccbdbabbde7417ba3b4aa5bd8), 2026-11-23).
 - **Platform account:** [`GAHSTUWNAQ2HJ6FPKEY6OJP6RAX4PHEEAOTB7EAZR4A2KBDGVVK3ISFW`](https://stellar.expert/explorer/testnet/account/GAHSTUWNAQ2HJ6FPKEY6OJP6RAX4PHEEAOTB7EAZR4A2KBDGVVK3ISFW). Every escrow names it as the platform, with a fee of 0. Nothing can sign for it: its own key was set to weight 0 in the same transaction that added its USDC trustline, and it has no other signer ([setup transaction](https://stellar.expert/explorer/testnet/tx/c8dcfad48bcb13679990b72228111697410b5511ed6970f4c1a187e7310ea9f8), 2026-11-23).
 
+## How the two signers sign
+
+Each signer works on their own computer, at pairy.org/arbiter, in Chrome with Varial (formerly Freighter) on Testnet and their own signer key selected.
+
+1. **Sign in.** Next to "Sign in with an arbiter signer key.", press **Sign in**, then **Use Varial (formerly Freighter)**, and approve the message in Varial. This signs a message and moves no funds.
+2. **The first signer** opens the dispute, checks "The rule gives: …" and the payee, presses **Prepare the resolution (all to the …)**, reads "What you will sign", and presses **Sign as G…**. In Varial's window the button reads **Confirm**. The page then says "1 of 2. Ask the other signer to open this page."
+3. **The second signer** refreshes the page, opens the same dispute, presses **Open the prepared resolution**, checks that "What you will sign" is the same, presses **Sign as G…**, then **Confirm** in Varial. This signer's browser sends the transaction, so the tab stays open until the page says "Resolved".
+
+| The page says | What to do |
+|---|---|
+| "Varial (formerly Freighter) didn't answer. Refresh this page and try again." | Varial was open and unlocked, but the page lost touch with it. Refresh the page and do the same step again. Nothing was signed or sent, and a prepared resolution stays open until it expires. |
+
 ## The acceptance screen, word for word
 
 Both traders see this text and must each accept it before the escrow is created:
