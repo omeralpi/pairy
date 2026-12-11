@@ -39,6 +39,12 @@ export const EVIDENCE_ESCROWS = [
   "CCGML7GRKDX42ZYSSXSQYXU7Q5HQ3A6O2SZZPLOYVJY6CROAJHVRYAUN",
   // The Privy-signed fund and release: gates row S-06.
   "CBEHAVRIMTUBDHXXQQV56EDMOJSUL5PJAZL6S46RXRG4U35A33EIGMOG",
+  // R3, released on pairy.org (WP-39): EVIDENCE "On pairy.org: the hosted exits"; gates rows 24 and WP-39.
+  "CB4UR4E2SKFT64IP4SNNCOHU23FJLEWRG7NAYILB4SDS6OZZEITFJYKB",
+  // R2-a, resolved to the buyer on pairy.org (WP-39): EVIDENCE "On pairy.org: the hosted exits" and "Answers and the 72-hour promise"; gates rows 24 and WP-39.
+  "CBMXQT7VCNAFF7YPDPOPZGRM3FBAVZ5OOML6ODUSK2SLZ2C3X3CZ5RSE",
+  // R2-b, resolved to the seller on pairy.org (WP-39): the same places.
+  "CDUZAIEMAMHJRVM6NH7NXHYJZRHYRMJZJ4WCRABCOCIE6APMGL43GIG5",
 ];
 
 const persistent = (contractId: string, key: xdr.ScVal) =>
