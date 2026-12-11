@@ -1,0 +1,76 @@
+{
+  "note": "WP-49's release run on Trustless Work's third code (scripts/evidence/out/escrow-release-real.json, third run): the escrow created through factory CD4UZWN7… running escrow code 20acea48…, after its release: the instance, the [\"Escrow\"] entry and the escrow's USDC balance entry; and the instance alone.",
+  "recordedAt": "2026-12-11T13:39:43.964Z",
+  "rpc": "https://soroban-testnet.stellar.org",
+  "contractId": "CBV73EUG3KFY5DTQIN7EV4CKAUX6ILGYNR47633ZTIOYSKBQQMNW2I7W",
+  "calls": [
+    {
+      "request": {
+        "method": "getLedgerEntries",
+        "params": {
+          "keys": [
+            "AAAABgAAAAFr/ZKG2ouOjnBDfkrwSgUv5CzYbHn/b3maHYkoMIMbbQAAABQAAAAB",
+            "AAAABgAAAAFr/ZKG2ouOjnBDfkrwSgUv5CzYbHn/b3maHYkoMIMbbQAAABAAAAABAAAAAQAAAA8AAAAGRXNjcm93AAAAAAAB",
+            "AAAABgAAAAFQRc1ewHKado/VrQJQWFLfTwKNzoMOWsUiCbpISDsvAQAAABAAAAABAAAAAgAAAA8AAAAHQmFsYW5jZQAAAAASAAAAAWv9kobai46OcEN+SvBKBS/kLNhsef9veZodiSgwgxttAAAAAQ=="
+          ]
+        }
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "entries": [
+            {
+              "key": "AAAABgAAAAFr/ZKG2ouOjnBDfkrwSgUv5CzYbHn/b3maHYkoMIMbbQAAABQAAAAB",
+              "xdr": "AAAABgAAAAAAAAABa/2ShtqLjo5wQ35K8EoFL+Qs2Gx5/295mh2JKDCDG20AAAAUAAAAAQAAABMAAAAAIKzqSHWtH6ObU46SLyVhtd92hcr+hxlY6HaT5tJZucMAAAAA",
+              "lastModifiedLedgerSeq": 6194532,
+              "liveUntilLedgerSeq": 6315491,
+              "extXdr": "AAAAAA=="
+            },
+            {
+              "key": "AAAABgAAAAFr/ZKG2ouOjnBDfkrwSgUv5CzYbHn/b3maHYkoMIMbbQAAABAAAAABAAAAAQAAAA8AAAAGRXNjcm93AAAAAAAB",
+              "xdr": "AAAABgAAAAAAAAABa/2ShtqLjo5wQ35K8EoFL+Qs2Gx5/295mh2JKDCDG20AAAAQAAAAAQAAAAEAAAAPAAAABkVzY3JvdwAAAAAAAQAAABEAAAABAAAACwAAAA8AAAAGYW1vdW50AAAAAAAKAAAAAAAAAAAAAAAAAvrwgAAAAA8AAAALZGVzY3JpcHRpb24AAAAADgAAADFQYWlyeSBldmlkZW5jZSBydW46IHJlbGVhc2UgZXhpdCwgU3RlbGxhciB0ZXN0bmV0AAAAAAAADwAAAAdkaXNwdXRlAAAAABEAAAABAAAAAwAAAA8AAAALaXNfZGlzcHV0ZWQAAAAAAAAAAAAAAAAPAAAABnJlYXNvbgAAAAAADgAAAAAAAAAPAAAACHJlc29sdmVkAAAAAAAAAAAAAAAPAAAADWVuZ2FnZW1lbnRfaWQAAAAAAAAOAAAAJHBhaXJ5LWV2aWRlbmNlLXJlbGVhc2UtMTc5Njk5NjMwNDkyNQAAAA8AAAAKbWlsZXN0b25lcwAAAAAAEAAAAAEAAAABAAAAEQAAAAEAAAAEAAAADwAAAAlhcHByb3ZhbHMAAAAAAAARAAAAAQAAAAMAAAAPAAAADmFwcHJvdmFsX2NvdW50AAAAAAADAAAAAQAAAA8AAAALYXBwcm92ZWRfYnkAAAAAEAAAAAEAAAABAAAAEgAAAAAAAAAAjM+kyxrdJEBUL4elDVgESkxc0hoRshgcWuVEs9gN1R8AAAAPAAAABnRhcmdldAAAAAAAAwAAAAEAAAAPAAAAC2Rlc2NyaXB0aW9uAAAAAA4AAAAQQ2FzaCBoYW5kZWQgb3ZlcgAAAA8AAAAIZXZpZGVuY2UAAAAOAAAAAAAAAA8AAAAGc3RhdHVzAAAAAAAOAAAAB3BlbmRpbmcAAAAADwAAAAxwbGF0Zm9ybV9mZWUAAAADAAAAAAAAAA8AAAANcmVjZWl2ZXJfbWVtbwAAAAAAAAMAAAAAAAAADwAAAAhyZWxlYXNlZAAAAAAAAAABAAAADwAAAAVyb2xlcwAAAAAAABEAAAABAAAACAAAAA8AAAAFYWRtaW4AAAAAAAASAAAAAAAAAAAwGlxDeQvq08o+akF6TMJ6hZvR+b8UfuehGk5Q+oUXDAAAAA8AAAAJYXBwcm92ZXJzAAAAAAAAEAAAAAEAAAABAAAAEgAAAAAAAAAAjM+kyxrdJEBUL4elDVgESkxc0hoRshgcWuVEs9gN1R8AAAAPAAAAEWRpc3B1dGVfcmVzb2x2ZXJzAAAAAAAAEAAAAAEAAAABAAAAEgAAAAAAAAAAgQkPYo5q7fHfAlNqoipHjmm5SzdtK/LJTNptwh7NngsAAAAPAAAACW9ic2VydmVycwAAAAAAABAAAAABAAAAAAAAAA8AAAAIcGxhdGZvcm0AAAASAAAAAAAAAAAPKdLNBDR0+K9RMecl/ogvx5yEA6YfkBmPAaUEZq1VtAAAAA8AAAAIcmVjZWl2ZXIAAAASAAAAAAAAAAA4OB0E1V9vFNHLiblxoxnu2LgGzUBWZCwNP2FPVS1p1QAAAA8AAAAPcmVsZWFzZV9zaWduZXJzAAAAABAAAAABAAAAAQAAABIAAAAAAAAAAIzPpMsa3SRAVC+HpQ1YBEpMXNIaEbIYHFrlRLPYDdUfAAAADwAAABFzZXJ2aWNlX3Byb3ZpZGVycwAAAAAAABAAAAABAAAAAQAAABIAAAAAAAAAAIzPpMsa3SRAVC+HpQ1YBEpMXNIaEbIYHFrlRLPYDdUfAAAADwAAAAV0aXRsZQAAAAAAAA4AAAAVUGFpcnkgcHJvdGVjdGVkIHRyYWRlAAAAAAAADwAAAAl0cnVzdGxpbmUAAAAAAAARAAAAAQAAAAEAAAAPAAAAB2FkZHJlc3MAAAAAEgAAAAFQRc1ewHKado/VrQJQWFLfTwKNzoMOWsUiCbpISDsvAQ==",
+              "lastModifiedLedgerSeq": 6194534,
+              "liveUntilLedgerSeq": 6315491,
+              "extXdr": "AAAAAA=="
+            },
+            {
+              "key": "AAAABgAAAAFQRc1ewHKado/VrQJQWFLfTwKNzoMOWsUiCbpISDsvAQAAABAAAAABAAAAAgAAAA8AAAAHQmFsYW5jZQAAAAASAAAAAWv9kobai46OcEN+SvBKBS/kLNhsef9veZodiSgwgxttAAAAAQ==",
+              "xdr": "AAAABgAAAAAAAAABUEXNXsBymnaP1a0CUFhS308Cjc6DDlrFIgm6SEg7LwEAAAAQAAAAAQAAAAIAAAAPAAAAB0JhbGFuY2UAAAAAEgAAAAFr/ZKG2ouOjnBDfkrwSgUv5CzYbHn/b3maHYkoMIMbbQAAAAEAAAARAAAAAQAAAAMAAAAPAAAABmFtb3VudAAAAAAACgAAAAAAAAAAAAAAAAAAAAAAAAAPAAAACmF1dGhvcml6ZWQAAAAAAAAAAAABAAAADwAAAAhjbGF3YmFjawAAAAAAAAAA",
+              "lastModifiedLedgerSeq": 6194534,
+              "liveUntilLedgerSeq": 6712933,
+              "extXdr": "AAAAAA=="
+            }
+          ],
+          "latestLedger": 6194546
+        }
+      }
+    },
+    {
+      "request": {
+        "method": "getLedgerEntries",
+        "params": {
+          "keys": [
+            "AAAABgAAAAFr/ZKG2ouOjnBDfkrwSgUv5CzYbHn/b3maHYkoMIMbbQAAABQAAAAB"
+          ]
+        }
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "entries": [
+            {
+              "key": "AAAABgAAAAFr/ZKG2ouOjnBDfkrwSgUv5CzYbHn/b3maHYkoMIMbbQAAABQAAAAB",
+              "xdr": "AAAABgAAAAAAAAABa/2ShtqLjo5wQ35K8EoFL+Qs2Gx5/295mh2JKDCDG20AAAAUAAAAAQAAABMAAAAAIKzqSHWtH6ObU46SLyVhtd92hcr+hxlY6HaT5tJZucMAAAAA",
+              "lastModifiedLedgerSeq": 6194532,
+              "liveUntilLedgerSeq": 6315491,
+              "extXdr": "AAAAAA=="
+            }
+          ],
+          "latestLedger": 6194546
+        }
+      }
+    }
+  ]
+}
