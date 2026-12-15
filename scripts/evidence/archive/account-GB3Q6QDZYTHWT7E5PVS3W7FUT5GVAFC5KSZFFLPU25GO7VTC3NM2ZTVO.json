@@ -1,5 +1,5 @@
 {
-  "archivedAt": "2026-12-11T23:23:44.774Z",
+  "archivedAt": "2026-12-15T09:27:41.952Z",
   "source": "https://horizon-testnet.stellar.org/accounts/GB3Q6QDZYTHWT7E5PVS3W7FUT5GVAFC5KSZFFLPU25GO7VTC3NM2ZTVO",
   "account": {
     "_links": {
@@ -57,11 +57,11 @@
     },
     "balances": [
       {
-        "balance": "8308617248.4735850",
+        "balance": "8308617348.5535850",
         "limit": "922337203685.4775807",
-        "buying_liabilities": "914028586437.0039957",
+        "buying_liabilities": "914028586336.9239957",
         "selling_liabilities": "0.0000000",
-        "last_modified_ledger": 6201407,
+        "last_modified_ledger": 6254482,
         "is_authorized": true,
         "is_authorized_to_maintain_liabilities": true,
         "asset_type": "credit_alphanum12",

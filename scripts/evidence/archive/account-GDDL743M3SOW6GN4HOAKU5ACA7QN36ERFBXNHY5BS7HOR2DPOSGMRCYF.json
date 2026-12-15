@@ -1,5 +1,5 @@
 {
-  "archivedAt": "2026-12-11T23:23:44.586Z",
+  "archivedAt": "2026-12-15T09:27:41.804Z",
   "source": "https://horizon-testnet.stellar.org/accounts/GDDL743M3SOW6GN4HOAKU5ACA7QN36ERFBXNHY5BS7HOR2DPOSGMRCYF",
   "account": {
     "_links": {
@@ -41,8 +41,8 @@
     "sequence_ledger": 5388014,
     "sequence_time": "1792963657",
     "subentry_count": 2,
-    "last_modified_ledger": 6133018,
-    "last_modified_time": "2026-12-08T00:12:19Z",
+    "last_modified_ledger": 6251035,
+    "last_modified_time": "2026-12-14T20:07:08Z",
     "thresholds": {
       "low_threshold": 0,
       "med_threshold": 0,
@@ -68,11 +68,11 @@
         "asset_issuer": "GB3Q6QDZYTHWT7E5PVS3W7FUT5GVAFC5KSZFFLPU25GO7VTC3NM2ZTVO"
       },
       {
-        "balance": "4233.1883262",
+        "balance": "4233.2916198",
         "limit": "922337203685.4775807",
         "buying_liabilities": "0.0000000",
         "selling_liabilities": "0.0000000",
-        "last_modified_ledger": 6201319,
+        "last_modified_ledger": 6254467,
         "is_authorized": true,
         "is_authorized_to_maintain_liabilities": true,
         "asset_type": "credit_alphanum4",
@@ -80,7 +80,7 @@
         "asset_issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
       },
       {
-        "balance": "5000.0922501",
+        "balance": "5030.1582501",
         "buying_liabilities": "0.0000000",
         "selling_liabilities": "0.0000000",
         "asset_type": "native"

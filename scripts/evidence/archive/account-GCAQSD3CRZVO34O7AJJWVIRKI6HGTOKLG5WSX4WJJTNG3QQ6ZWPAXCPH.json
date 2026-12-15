@@ -1,5 +1,5 @@
 {
-  "archivedAt": "2026-11-24T14:29:29.692Z",
+  "archivedAt": "2026-12-15T09:27:41.343Z",
   "source": "https://horizon-testnet.stellar.org/accounts/GCAQSD3CRZVO34O7AJJWVIRKI6HGTOKLG5WSX4WJJTNG3QQ6ZWPAXCPH",
   "account": {
     "_links": {
@@ -37,12 +37,12 @@
     },
     "id": "GCAQSD3CRZVO34O7AJJWVIRKI6HGTOKLG5WSX4WJJTNG3QQ6ZWPAXCPH",
     "account_id": "GCAQSD3CRZVO34O7AJJWVIRKI6HGTOKLG5WSX4WJJTNG3QQ6ZWPAXCPH",
-    "sequence": "25287766711468035",
-    "sequence_ledger": 5899266,
-    "sequence_time": "1795519972",
+    "sequence": "25287766711468037",
+    "sequence_ledger": 6201319,
+    "sequence_time": "1797030246",
     "subentry_count": 2,
-    "last_modified_ledger": 5899266,
-    "last_modified_time": "2026-11-24T11:32:52Z",
+    "last_modified_ledger": 6201319,
+    "last_modified_time": "2026-12-11T23:04:06Z",
     "thresholds": {
       "low_threshold": 2,
       "med_threshold": 2,
@@ -56,7 +56,7 @@
     },
     "balances": [
       {
-        "balance": "9999.9969638",
+        "balance": "9999.9939696",
         "buying_liabilities": "0.0000000",
         "selling_liabilities": "0.0000000",
         "asset_type": "native"

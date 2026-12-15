@@ -1,5 +1,5 @@
 {
-  "archivedAt": "2026-11-24T14:29:30.524Z",
+  "archivedAt": "2026-12-15T09:27:41.651Z",
   "source": "https://horizon-testnet.stellar.org/accounts/GDOL5A7SX44JXOSLAJG7YK2X7H6BZI3RONWK5TN3FIY7W65S4XJ3IKFA",
   "account": {
     "_links": {
@@ -37,12 +37,12 @@
     },
     "id": "GDOL5A7SX44JXOSLAJG7YK2X7H6BZI3RONWK5TN3FIY7W65S4XJ3IKFA",
     "account_id": "GDOL5A7SX44JXOSLAJG7YK2X7H6BZI3RONWK5TN3FIY7W65S4XJ3IKFA",
-    "sequence": "25328972627705861",
-    "sequence_ledger": 5901383,
-    "sequence_time": "1795530557",
+    "sequence": "25328972627705868",
+    "sequence_ledger": 5908015,
+    "sequence_time": "1795563717",
     "subentry_count": 2,
-    "last_modified_ledger": 5901383,
-    "last_modified_time": "2026-11-24T14:29:17Z",
+    "last_modified_ledger": 5908015,
+    "last_modified_time": "2026-11-24T23:41:57Z",
     "thresholds": {
       "low_threshold": 0,
       "med_threshold": 0,
@@ -72,7 +72,7 @@
         "limit": "922337203685.4775807",
         "buying_liabilities": "0.0000000",
         "selling_liabilities": "0.0000000",
-        "last_modified_ledger": 5898245,
+        "last_modified_ledger": 5905346,
         "is_authorized": true,
         "is_authorized_to_maintain_liabilities": true,
         "asset_type": "credit_alphanum4",
@@ -80,7 +80,7 @@
         "asset_issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
       },
       {
-        "balance": "9998.9854187",
+        "balance": "9999.9517228",
         "buying_liabilities": "0.0000000",
         "selling_liabilities": "0.0000000",
         "asset_type": "native"

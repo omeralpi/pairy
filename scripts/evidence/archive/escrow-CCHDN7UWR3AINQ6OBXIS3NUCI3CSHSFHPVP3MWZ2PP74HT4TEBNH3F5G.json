@@ -1,5 +1,5 @@
 {
-  "archivedAt": "2026-12-11T23:23:42.214Z",
+  "archivedAt": "2026-12-15T09:27:40.022Z",
   "source": "https://soroban-testnet.stellar.org",
   "contractId": "CCHDN7UWR3AINQ6OBXIS3NUCI3CSHSFHPVP3MWZ2PP74HT4TEBNH3F5G",
   "terms": {
@@ -35,8 +35,8 @@
     "balanceStroops": "0"
   },
   "ttl": {
-    "latestLedger": 6201554,
-    "instanceLiveUntil": 6259180,
-    "escrowLiveUntil": 6259180
+    "latestLedger": 6260641,
+    "instanceLiveUntil": 0,
+    "escrowLiveUntil": 0
   }
 }
