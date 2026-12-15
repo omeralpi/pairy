@@ -565,7 +565,7 @@ Each recording is uncut and is linked here once it exists and has a public home.
 A Stellar testnet reset deletes every account, contract, escrow and transaction on testnet, and stellar.expert stops showing them.
 
 - **The 2026-12-16 reset was removed.** SDF had scheduled one for 2026-12-16 at 17:00 UTC. It removed it on 2026-11-24, in stellar/stellar-docs commit [`138b429c`](https://github.com/stellar/stellar-docs/commit/138b429ce71c63a331f045672ec9dbdc9fd26b0c), "remove december 2026 testnet reset" (19:36:48 UTC, [PR #3197](https://github.com/stellar/stellar-docs/pull/3197)).
-- **What SDF says now.** Its networks page reads: "There are no more resets scheduled for 2026. Scheduled reset dates have not yet been announced for 2027." It also says testnet resets are announced at least two weeks in advance ([developers.stellar.org/docs/networks](https://developers.stellar.org/docs/networks), read 2026-11-24, and again on 2026-12-07 with the same text).
+- **What SDF says now.** Its networks page reads: "There are no more resets scheduled for 2026. Scheduled reset dates have not yet been announced for 2027." It also says testnet resets are announced at least two weeks in advance ([developers.stellar.org/docs/networks](https://developers.stellar.org/docs/networks), read 2026-11-24, and again on 2026-12-07 and 2026-12-15 with the same text).
 - **The archive.** `scripts/evidence/archive.ts` saves into [`scripts/evidence/archive/`](scripts/evidence/archive/):
   - each linked transaction's signed envelope, result and operations, as Horizon returns them;
   - each linked escrow's terms;
