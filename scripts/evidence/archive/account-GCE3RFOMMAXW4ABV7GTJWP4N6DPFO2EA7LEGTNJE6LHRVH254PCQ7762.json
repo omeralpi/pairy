@@ -1,0 +1,77 @@
+{
+  "archivedAt": "2026-12-15T09:28:52.699Z",
+  "source": "https://horizon-testnet.stellar.org/accounts/GCE3RFOMMAXW4ABV7GTJWP4N6DPFO2EA7LEGTNJE6LHRVH254PCQ7762",
+  "account": {
+    "_links": {
+      "self": {
+        "href": "https://horizon-testnet.stellar.org/accounts/GCE3RFOMMAXW4ABV7GTJWP4N6DPFO2EA7LEGTNJE6LHRVH254PCQ7762"
+      },
+      "transactions": {
+        "href": "https://horizon-testnet.stellar.org/accounts/GCE3RFOMMAXW4ABV7GTJWP4N6DPFO2EA7LEGTNJE6LHRVH254PCQ7762/transactions{?cursor,limit,order}",
+        "templated": true
+      },
+      "operations": {
+        "href": "https://horizon-testnet.stellar.org/accounts/GCE3RFOMMAXW4ABV7GTJWP4N6DPFO2EA7LEGTNJE6LHRVH254PCQ7762/operations{?cursor,limit,order}",
+        "templated": true
+      },
+      "payments": {
+        "href": "https://horizon-testnet.stellar.org/accounts/GCE3RFOMMAXW4ABV7GTJWP4N6DPFO2EA7LEGTNJE6LHRVH254PCQ7762/payments{?cursor,limit,order}",
+        "templated": true
+      },
+      "effects": {
+        "href": "https://horizon-testnet.stellar.org/accounts/GCE3RFOMMAXW4ABV7GTJWP4N6DPFO2EA7LEGTNJE6LHRVH254PCQ7762/effects{?cursor,limit,order}",
+        "templated": true
+      },
+      "offers": {
+        "href": "https://horizon-testnet.stellar.org/accounts/GCE3RFOMMAXW4ABV7GTJWP4N6DPFO2EA7LEGTNJE6LHRVH254PCQ7762/offers{?cursor,limit,order}",
+        "templated": true
+      },
+      "trades": {
+        "href": "https://horizon-testnet.stellar.org/accounts/GCE3RFOMMAXW4ABV7GTJWP4N6DPFO2EA7LEGTNJE6LHRVH254PCQ7762/trades{?cursor,limit,order}",
+        "templated": true
+      },
+      "data": {
+        "href": "https://horizon-testnet.stellar.org/accounts/GCE3RFOMMAXW4ABV7GTJWP4N6DPFO2EA7LEGTNJE6LHRVH254PCQ7762/data/{key}",
+        "templated": true
+      }
+    },
+    "id": "GCE3RFOMMAXW4ABV7GTJWP4N6DPFO2EA7LEGTNJE6LHRVH254PCQ7762",
+    "account_id": "GCE3RFOMMAXW4ABV7GTJWP4N6DPFO2EA7LEGTNJE6LHRVH254PCQ7762",
+    "sequence": "26603194935148545",
+    "sequence_ledger": 6194144,
+    "sequence_time": "1796994371",
+    "subentry_count": 0,
+    "last_modified_ledger": 6194156,
+    "last_modified_time": "2026-12-11T13:07:11Z",
+    "thresholds": {
+      "low_threshold": 0,
+      "med_threshold": 0,
+      "high_threshold": 0
+    },
+    "flags": {
+      "auth_required": false,
+      "auth_revocable": false,
+      "auth_immutable": false,
+      "auth_clawback_enabled": false
+    },
+    "balances": [
+      {
+        "balance": "9994.9999900",
+        "buying_liabilities": "0.0000000",
+        "selling_liabilities": "0.0000000",
+        "asset_type": "native"
+      }
+    ],
+    "signers": [
+      {
+        "weight": 1,
+        "key": "GCE3RFOMMAXW4ABV7GTJWP4N6DPFO2EA7LEGTNJE6LHRVH254PCQ7762",
+        "type": "ed25519_public_key"
+      }
+    ],
+    "data": {},
+    "num_sponsoring": 0,
+    "num_sponsored": 0,
+    "paging_token": "GCE3RFOMMAXW4ABV7GTJWP4N6DPFO2EA7LEGTNJE6LHRVH254PCQ7762"
+  }
+}

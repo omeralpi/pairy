@@ -1,0 +1,94 @@
+{
+  "archivedAt": "2026-12-15T09:28:49.075Z",
+  "source": "https://horizon-testnet.stellar.org/transactions/8aca234a97fee25f6daee47e7b7f573869f0eb7db16d3492400c8f0f0769fc9f",
+  "transaction": {
+    "_links": {
+      "self": {
+        "href": "https://horizon-testnet.stellar.org/transactions/8aca234a97fee25f6daee47e7b7f573869f0eb7db16d3492400c8f0f0769fc9f"
+      },
+      "account": {
+        "href": "https://horizon-testnet.stellar.org/accounts/GBZBABRIQCTXQT62BZEHXUHNEO2N5IA2U575AD5VJMX2W6JZCJVCG6XL"
+      },
+      "ledger": {
+        "href": "https://horizon-testnet.stellar.org/ledgers/6194299"
+      },
+      "operations": {
+        "href": "https://horizon-testnet.stellar.org/transactions/8aca234a97fee25f6daee47e7b7f573869f0eb7db16d3492400c8f0f0769fc9f/operations{?cursor,limit,order}",
+        "templated": true
+      },
+      "effects": {
+        "href": "https://horizon-testnet.stellar.org/transactions/8aca234a97fee25f6daee47e7b7f573869f0eb7db16d3492400c8f0f0769fc9f/effects{?cursor,limit,order}",
+        "templated": true
+      },
+      "precedes": {
+        "href": "https://horizon-testnet.stellar.org/transactions?order=asc&cursor=26604311626690560"
+      },
+      "succeeds": {
+        "href": "https://horizon-testnet.stellar.org/transactions?order=desc&cursor=26604311626690560"
+      },
+      "transaction": {
+        "href": "https://horizon-testnet.stellar.org/transactions/8aca234a97fee25f6daee47e7b7f573869f0eb7db16d3492400c8f0f0769fc9f"
+      }
+    },
+    "id": "8aca234a97fee25f6daee47e7b7f573869f0eb7db16d3492400c8f0f0769fc9f",
+    "paging_token": "26604311626690560",
+    "successful": true,
+    "hash": "8aca234a97fee25f6daee47e7b7f573869f0eb7db16d3492400c8f0f0769fc9f",
+    "ledger": 6194299,
+    "created_at": "2026-12-11T13:19:06Z",
+    "source_account": "GBZBABRIQCTXQT62BZEHXUHNEO2N5IA2U575AD5VJMX2W6JZCJVCG6XL",
+    "source_account_sequence": "26604307331678209",
+    "fee_account": "GBZBABRIQCTXQT62BZEHXUHNEO2N5IA2U575AD5VJMX2W6JZCJVCG6XL",
+    "fee_charged": "100",
+    "max_fee": "100",
+    "operation_count": 1,
+    "envelope_xdr": "AAAAAgAAAAByEAYogKd4T9oOSHvQ7SO03qAap3/QD7VLL6t5ORJqIwAAAGQAXoR6AAAAAQAAAAEAAAAAAAAAAAAAAABrG/lyAAAAAAAAAAEAAAAAAAAABgAAAAFVU0RDAAAAAEI+fQXy7K+/7BkrIVo/G+lq7bjY5wJUq+NBPgIH3layf/////////8AAAAAAAAAATkSaiMAAABAKHI8oFVL5sTiccnHkIRNpSSKSp2ELBJZtjs2oYGNJKggxXuLkr9et81pfrsE39zsJx7TQeGbhKoE+ZasvHDhAA==",
+    "result_xdr": "AAAAAAAAAGQAAAAAAAAAAQAAAAAAAAAGAAAAAAAAAAA=",
+    "fee_meta_xdr": "AAAAAgAAAAMAXoR6AAAAAAAAAAByEAYogKd4T9oOSHvQ7SO03qAap3/QD7VLL6t5ORJqIwAAABdIdugAAF6EegAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAEAXoR7AAAAAAAAAAByEAYogKd4T9oOSHvQ7SO03qAap3/QD7VLL6t5ORJqIwAAABdIduecAF6EegAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAA==",
+    "memo_type": "none",
+    "signatures": [
+      "KHI8oFVL5sTiccnHkIRNpSSKSp2ELBJZtjs2oYGNJKggxXuLkr9et81pfrsE39zsJx7TQeGbhKoE+ZasvHDhAA=="
+    ],
+    "preconditions": {
+      "timebounds": {
+        "min_time": "0",
+        "max_time": "1796995442"
+      }
+    }
+  },
+  "operations": [
+    {
+      "_links": {
+        "self": {
+          "href": "https://horizon-testnet.stellar.org/operations/26604311626690561"
+        },
+        "transaction": {
+          "href": "https://horizon-testnet.stellar.org/transactions/8aca234a97fee25f6daee47e7b7f573869f0eb7db16d3492400c8f0f0769fc9f"
+        },
+        "effects": {
+          "href": "https://horizon-testnet.stellar.org/operations/26604311626690561/effects"
+        },
+        "succeeds": {
+          "href": "https://horizon-testnet.stellar.org/effects?order=desc&cursor=26604311626690561"
+        },
+        "precedes": {
+          "href": "https://horizon-testnet.stellar.org/effects?order=asc&cursor=26604311626690561"
+        }
+      },
+      "id": "26604311626690561",
+      "paging_token": "26604311626690561",
+      "transaction_successful": true,
+      "source_account": "GBZBABRIQCTXQT62BZEHXUHNEO2N5IA2U575AD5VJMX2W6JZCJVCG6XL",
+      "type": "change_trust",
+      "type_i": 6,
+      "created_at": "2026-12-11T13:19:06Z",
+      "transaction_hash": "8aca234a97fee25f6daee47e7b7f573869f0eb7db16d3492400c8f0f0769fc9f",
+      "asset_type": "credit_alphanum4",
+      "asset_code": "USDC",
+      "asset_issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "limit": "922337203685.4775807",
+      "trustee": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "trustor": "GBZBABRIQCTXQT62BZEHXUHNEO2N5IA2U575AD5VJMX2W6JZCJVCG6XL"
+    }
+  ]
+}
