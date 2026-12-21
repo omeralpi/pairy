@@ -130,3 +130,21 @@ describe("WalletPage for the other kinds", () => {
     expect(html).not.toContain("Privy");
   });
 });
+
+describe("WalletPage when the selected wallet is not the signed-in account (WP-51)", () => {
+  const session = "GBZJTKUJ7CT7CBNS4MN7QWNZQABIFISVVNTIZWMGFDMSGIUKKWLY3OJR";
+
+  it("says in plain words which account is signed in and which wallet is selected, and offers the switch", () => {
+    const html = render({ ...base, wallet: wallet("freighter") }, session);
+    expect(html).toContain("You&#x27;re signed in as GBZJ…3OJR, but the wallet selected here is GPRI…0000.");
+    expect(html).toContain("It can&#x27;t sign for GBZJ…3OJR.");
+    expect(html).toMatch(/<a[^>]*href="\/onboard\?next=%2Fwallet"[^>]*>Switch wallet<\/a>/);
+    expect(html).not.toContain("Not signed in with this wallet.");
+  });
+
+  it("keeps Not signed in with this wallet when nobody is signed in", () => {
+    const html = render({ ...base, wallet: wallet("freighter") }, null);
+    expect(html).toContain("Not signed in with this wallet.");
+    expect(html).not.toContain("Switch wallet");
+  });
+});

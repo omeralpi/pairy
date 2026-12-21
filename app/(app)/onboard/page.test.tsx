@@ -242,3 +242,19 @@ describe("OnboardPage: the wallet kind label", () => {
     expect(device).not.toContain("Use a different account");
   });
 });
+
+describe("OnboardPage: signed in as another account than the selected wallet (WP-51)", () => {
+  const session = "GBZJTKUJ7CT7CBNS4MN7QWNZQABIFISVVNTIZWMGFDMSGIUKKWLY3OJR";
+
+  it("says which account is signed in, which wallet is selected, and where to pick the right one", () => {
+    const freighterWallet = { ...privyWallet, kind: "freighter" };
+    const html = render({ ...withPrivy, wallet: freighterWallet }, session);
+    expect(html).toContain(
+      "You&#x27;re signed in as <span class=\"font-mono text-ink\">GBZJ…3OJR</span>, but the wallet selected here is your Varial (formerly Freighter) account <span class=\"font-mono text-ink\">GPRI…0000</span>.",
+    );
+    expect(html).toContain("To sign for GBZJ…3OJR, pick the wallet that holds it below. Sign in switches Pairy to this wallet instead.");
+    expect(html).not.toContain("is connected but not signed in");
+    // The choices are still there.
+    expect(html).toContain("Continue with email or Google");
+  });
+});
