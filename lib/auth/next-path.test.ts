@@ -27,4 +27,12 @@ describe("safeNextPath (Q-26, F1)", () => {
       expect(kept === null || new URL(kept, `${ORIGIN}/onboard`).origin === ORIGIN).toBe(true);
     },
   );
+
+  it.each(["/.//evil.example", "/..//evil.example", "/a/..//evil.example", "/%2e//evil.example", "/./%2Fevil.example", "/x/../%5Cevil.example"])(
+    "drops %s, whose dot segments the URL parser resolves into //evil.example",
+    (raw) => {
+      const kept = safeNextPath(next(raw), ORIGIN);
+      expect(kept === null || new URL(kept, `${ORIGIN}/onboard`).origin === ORIGIN).toBe(true);
+    },
+  );
 });
