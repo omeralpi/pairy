@@ -245,7 +245,7 @@ describe("back from Google's login on pairy.org, as the owner ran it (FIX-oauth2
     browser = new MemoryStorage();
     vi.stubGlobal("sessionStorage", tab);
     vi.stubGlobal("localStorage", browser);
-    vi.stubGlobal("window", { location: { search: "", origin: "https://pairy.org" } });
+    vi.stubGlobal("window", Object.assign(new EventTarget(), { location: { search: "", origin: "https://pairy.org" } }));
     router.push.mockClear();
   });
   afterEach(() => {

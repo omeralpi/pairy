@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { PincodeDialog } from "@/components/wallet/pincode-dialog";
 import { PRIVY_LOGIN_TEXT, SignConfirmDialog } from "@/components/wallet/sign-confirm-dialog";
+import { useSession } from "@/lib/auth/use-session";
 import { PRIVY_DOWN, PrivyAdapterContext, type PrivyAdapter, type PrivyState } from "@/lib/wallet/privy-adapter";
 import {
   WalletContext,
@@ -182,6 +183,30 @@ export function resumesPrivyConnect(
   return state.adapter.authenticated && !owed.owed();
 }
 
+/**
+ * The wallet to use while Pairy is signed in as `session` (WP-51): the
+ * selection when it is that account, otherwise one this browser can already
+ * sign for it with, Privy logged in on that address (no logout owed) or the
+ * key stored here, whose pincode is still asked at each signature. Anything
+ * else keeps the selection, and the screens say it is not the signed-in
+ * account. Worked out in each tab and never saved, so no tab writes over a
+ * choice made in another.
+ */
+export function sessionSelection(
+  selection: Selection | null,
+  session: string | null,
+  stored: string | null,
+  { adapter }: PrivyState,
+  owed: OwedLogout = storedOwedLogout,
+): Selection | null {
+  if (!session || selection?.publicKey === session) return selection;
+  if (adapter?.ready && adapter.authenticated && !owed.owed() && adapter.stellarAddress() === session) {
+    return { kind: "privy", publicKey: session };
+  }
+  if (stored === session) return { kind: "device", publicKey: session };
+  return selection;
+}
+
 /** The Privy session a signature needs: logged in, and on this wallet's Stellar address. */
 export async function ensurePrivy(state: PrivyState, publicKey: string, owed: OwedLogout = storedOwedLogout): Promise<PrivyAdapter> {
   const adapter = livePrivy(state);
@@ -340,6 +365,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   const privyRef = useRef<PrivyState>({ adapter, failed: privyFailed });
   privyRef.current = { adapter, failed: privyFailed };
   const privySlot = useMemo(() => ({ adapter, setAdapter, setFailed }), [adapter, setFailed]);
+  const { publicKey: sessionKey } = useSession();
 
   useEffect(() => {
     (async () => {
@@ -357,6 +383,37 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
         setReady(restored.ready);
       }
     })();
+  }, []);
+
+  // One wallet in every tab of this browser (WP-51): a wallet chosen or
+  // forgotten in another tab is read here again as a reload would read it, and
+  // never saved back. So is the selection of a page brought back from the
+  // back/forward cache, which heard nothing while it was stored.
+  useEffect(() => {
+    const reread = async () => {
+      try {
+        const stored = await (await deviceWallet()).getDeviceWalletPublicKey();
+        setDeviceWalletPublicKey(stored);
+        const saved = JSON.parse(localStorage.getItem(SELECTION_KEY) ?? "null") as Selection | null;
+        const restored = restoredSelection(saved, stored, { enabled: PRIVY_ENABLED, ...privyRef.current });
+        setSelection(restored.selection);
+        setReady(restored.ready);
+      } catch (e) {
+        console.error(e);
+      }
+    };
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === SELECTION_KEY || e.key === null) void reread();
+    };
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) void reread();
+    };
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("pageshow", onPageShow);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("pageshow", onPageShow);
+    };
   }, []);
 
   // A saved Privy selection is decided once Privy is ready, or has failed (F-18).
@@ -389,6 +446,12 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     storedPendingConnect.clear();
     setSelection(next);
   }, []);
+
+  // The signed-in account decides which wallet signs (WP-51).
+  const current = useMemo(
+    () => sessionSelection(selection, sessionKey, deviceWalletPublicKey, { adapter, failed: privyFailed }),
+    [selection, sessionKey, deviceWalletPublicKey, adapter, privyFailed],
+  );
 
   const withPrompt = useMemo(() => createPrompt(busy, setRequest), []);
   const confirm = useCallback<ConfirmPrompt>((title, description, fn, opts) => withPrompt("confirm", title, description, fn, opts), [withPrompt]);
@@ -423,7 +486,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       return toWallet(next);
     };
     return {
-      wallet: selection ? toWallet(selection) : null,
+      wallet: current ? toWallet(current) : null,
       ready,
       deviceWalletPublicKey,
 
@@ -493,9 +556,9 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
 
       exportPrivyKey: PRIVY_ENABLED
         ? async () => {
-            if (selection?.kind !== "privy") throw new Error("No Privy wallet is selected.");
-            const privy = await ensurePrivy(privyRef.current, selection.publicKey);
-            await privy.exportKey(selection.publicKey);
+            if (current?.kind !== "privy") throw new Error("No Privy wallet is selected.");
+            const privy = await ensurePrivy(privyRef.current, current.publicKey);
+            await privy.exportKey(current.publicKey);
           }
         : null,
 
@@ -510,8 +573,8 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       disconnect: async () => {
         // Before Varial's disconnect, which can throw before select(null) is reached.
         storedPendingConnect.clear();
-        if (selection?.kind === "freighter") await (await freighter()).disconnectFreighter();
-        const wasPrivy = selection?.kind === "privy";
+        if (current?.kind === "freighter") await (await freighter()).disconnectFreighter();
+        const wasPrivy = current?.kind === "privy";
         // The wallet is forgotten first: a Privy that is down or still loading
         // cannot answer a logout, and must not keep the wallet selected. Its
         // session is then ended as soon as it can be asked.
@@ -519,7 +582,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
         if (wasPrivy) await logoutPrivy(privyRef.current.adapter);
       },
     };
-  }, [selection, ready, deviceWalletPublicKey, adapter, privyFailed, select, toWallet, withPrompt, confirm]);
+  }, [current, ready, deviceWalletPublicKey, adapter, privyFailed, select, toWallet, withPrompt, confirm]);
 
   return (
     <PrivyAdapterContext.Provider value={privySlot}>

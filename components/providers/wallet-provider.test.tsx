@@ -52,6 +52,8 @@ vi.mock("@/lib/wallet/freighter", () => ({
   signMessageWithFreighter: async () => "c2lnbmF0dXJl",
   signTransactionWithFreighter: async (_address: string, xdr: string) => xdr,
 }));
+// Nobody signed in to Pairy, so the provider keeps whatever wallet is selected (WP-51).
+vi.mock("@/lib/auth/use-session", () => ({ useSession: () => ({ publicKey: null, loading: false }) }));
 
 const {
   PRIVY_BAD_SIGNATURE,
@@ -674,6 +676,8 @@ describe("the resume mark in this tab's storage, and what ends it (FIX-oauth rou
     browser = new MemoryStorage();
     vi.stubGlobal("sessionStorage", tab);
     vi.stubGlobal("localStorage", browser);
+    // The provider listens for the other tabs' changes to the selection (WP-51).
+    vi.stubGlobal("window", new EventTarget());
   });
   afterEach(() => {
     vi.unstubAllGlobals();

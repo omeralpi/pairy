@@ -126,10 +126,24 @@ export default function OnboardPage() {
         <section className="space-y-4 rounded-xl bg-sand p-5">
           <div className="space-y-1">
             <h2 className="font-semibold">Sign in again</h2>
-            <p className="text-sm text-slate">
-              Your {wallet.kind === "freighter" ? "Varial (formerly Freighter) account" : wallet.kind === "privy" ? "email wallet (Privy)" : "key on this device"}{" "}
-              <span className="font-mono text-ink">{shortAddress(wallet.publicKey)}</span> is connected but not signed in.
-            </p>
+            {sessionKey ? (
+              // Signed in as another account than the selected wallet (WP-51).
+              <>
+                <p className="text-sm text-slate">
+                  You&apos;re signed in as <span className="font-mono text-ink">{shortAddress(sessionKey)}</span>, but the wallet selected here is your{" "}
+                  {wallet.kind === "freighter" ? "Varial (formerly Freighter) account" : wallet.kind === "privy" ? "email wallet (Privy)" : "key on this device"}{" "}
+                  <span className="font-mono text-ink">{shortAddress(wallet.publicKey)}</span>.
+                </p>
+                <p className="text-sm text-slate">
+                  To sign for {shortAddress(sessionKey)}, pick the wallet that holds it below. Sign in switches Pairy to this wallet instead.
+                </p>
+              </>
+            ) : (
+              <p className="text-sm text-slate">
+                Your {wallet.kind === "freighter" ? "Varial (formerly Freighter) account" : wallet.kind === "privy" ? "email wallet (Privy)" : "key on this device"}{" "}
+                <span className="font-mono text-ink">{shortAddress(wallet.publicKey)}</span> is connected but not signed in.
+              </p>
+            )}
             {wallet.kind === "privy" && privy.failed && <p className="text-sm text-ink">{PRIVY_DOWN}</p>}
           </div>
           <Button className="w-full" disabled={busy || privyWaiting(wallet.kind)} onClick={() => run(() => wallet)}>

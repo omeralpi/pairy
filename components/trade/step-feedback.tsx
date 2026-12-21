@@ -1,6 +1,7 @@
 'use client';
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 import { shortAddress } from "@/components/listing/format";
 import type { useChainStep } from "@/components/trade/use-chain-step";
@@ -19,6 +20,7 @@ export function walletProblem(wallet: Wallet | null, ready: boolean, account: st
 }
 
 export function WalletHint({ problem }: { problem: string | null }) {
+  const pathname = usePathname();
   if (!problem) return null;
   return (
     <p className="text-sm text-slate">
@@ -26,6 +28,15 @@ export function WalletHint({ problem }: { problem: string | null }) {
       {problem.startsWith("Connect") && (
         <Link href="/wallet" className="font-medium text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
           Open wallet
+        </Link>
+      )}
+      {/* Another wallet than the signer: the picker, then back here (WP-51). */}
+      {problem.startsWith("The connected wallet is") && (
+        <Link
+          href={pathname ? `/onboard?next=${encodeURIComponent(pathname)}` : "/onboard"}
+          className="font-medium text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
+        >
+          Switch wallet
         </Link>
       )}
     </p>

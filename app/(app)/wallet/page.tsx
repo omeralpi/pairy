@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { balanceLabel } from "@/components/listing/format";
+import { balanceLabel, shortAddress } from "@/components/listing/format";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLogin } from "@/lib/auth/use-login";
@@ -146,13 +146,33 @@ export default function WalletPage() {
 
       {sessionKey !== wallet.publicKey && (
         <div role="alert" className="border-l-2 border-danger pl-4 text-sm">
-          <p className="font-semibold text-danger">Not signed in with this wallet.</p>
-          <p className="text-ink">
-            <Link href="/onboard" className="underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
-              Sign in
-            </Link>{" "}
-            to list and trade.
-          </p>
+          {sessionKey ? (
+            // Signed in as another account than this wallet (WP-51).
+            <>
+              <p className="font-semibold text-danger">
+                You&apos;re signed in as {shortAddress(sessionKey)}, but the wallet selected here is {shortAddress(wallet.publicKey)}.
+              </p>
+              <p className="text-ink">
+                It can&apos;t sign for {shortAddress(sessionKey)}.{" "}
+                <Link
+                  href={`/onboard?next=${encodeURIComponent("/wallet")}`}
+                  className="underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
+                >
+                  Switch wallet
+                </Link>
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="font-semibold text-danger">Not signed in with this wallet.</p>
+              <p className="text-ink">
+                <Link href="/onboard" className="underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
+                  Sign in
+                </Link>{" "}
+                to list and trade.
+              </p>
+            </>
+          )}
         </div>
       )}
 
