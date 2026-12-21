@@ -190,7 +190,9 @@ export function resumesPrivyConnect(
  * key stored here, whose pincode is still asked at each signature. Anything
  * else keeps the selection, and the screens say it is not the signed-in
  * account. Worked out in each tab and never saved, so no tab writes over a
- * choice made in another.
+ * choice made in another. Nothing selected stays nothing: a wallet forgotten
+ * here or in another tab (Log out) is not brought back by a session this tab
+ * has not yet heard has ended.
  */
 export function sessionSelection(
   selection: Selection | null,
@@ -199,7 +201,7 @@ export function sessionSelection(
   { adapter }: PrivyState,
   owed: OwedLogout = storedOwedLogout,
 ): Selection | null {
-  if (!session || selection?.publicKey === session) return selection;
+  if (!session || !selection || selection.publicKey === session) return selection;
   if (adapter?.ready && adapter.authenticated && !owed.owed() && adapter.stellarAddress() === session) {
     return { kind: "privy", publicKey: session };
   }

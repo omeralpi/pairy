@@ -80,9 +80,15 @@ vi.mock("@/lib/wallet/freighter", () => ({
   signTransactionWithFreighter: async (_address: string, xdr: string) => xdr,
 }));
 vi.mock("@/lib/stellar/horizon", () => ({ loadAccount: async () => ({}), fundWithFriendbot: async () => {}, explorerTxUrl: () => "" }));
-// Pairy's session cookie: one per browser, so every tab sees the same account.
+// Pairy's session cookie: one per browser, so every tab sees the same account. A tab can
+// also hold its own cached auth.me (staleTime 60 s), set on its window, which lags behind.
 const session = vi.hoisted(() => ({ publicKey: null as string | null }));
-vi.mock("@/lib/auth/use-session", () => ({ useSession: () => ({ publicKey: session.publicKey, loading: false }) }));
+vi.mock("@/lib/auth/use-session", () => ({
+  useSession: () => {
+    const cached = (globalThis as { window?: { session?: string | null } }).window?.session;
+    return { publicKey: cached === undefined ? session.publicKey : cached, loading: false };
+  },
+}));
 
 const { WalletProvider } = await import("./wallet-provider");
 
@@ -201,6 +207,8 @@ function openTab() {
   return {
     win: tab.win,
     ctx: () => tab.ctx!,
+    /** This tab's own cached auth.me, until React Query fetches it again. */
+    cacheSession: (publicKey: string | null) => Object.assign(tab.win, { session: publicKey }),
     /** Something the user does in this tab. */
     act: <T,>(fn: (ctx: WalletContextValue) => T): T => {
       enter();
@@ -302,6 +310,28 @@ describe("one wallet across the tabs of a browser, and the signed-in account dec
     }
     await wallet.act((ctx) => ctx.disconnect());
     await other.until(() => expect(other.ctx().wallet).toBeNull());
+    expect(saved()).toBeNull();
+  });
+
+  it.each([
+    ["the key on this device", "device"],
+    ["the Privy wallet", "privy"],
+  ] as const)("Log out in one tab forgets %s in a tab whose cached session still says signed in", async (_name, kind) => {
+    const account = kind === "device" ? await createDeviceWallet(PIN, browser) : PRIVY;
+    browser.setItem(SELECTION, JSON.stringify({ kind, publicKey: account }));
+    const [wallet, other] = [open(), open()];
+    for (const tab of [wallet, other]) {
+      tab.cacheSession(account);
+      tab.setPrivy(privy(kind === "privy" ? { ready: true, authenticated: true, address: account } : { ready: true, authenticated: false }));
+      await tab.until(() => expect(selected(tab)).toEqual({ kind, publicKey: account }));
+    }
+    // /wallet's Log out in tab 1: the server ends the session and tab 1 drops its cache, then the wallet is forgotten.
+    wallet.cacheSession(null);
+    await wallet.act((ctx) => ctx.disconnect());
+    await wallet.until(() => expect(wallet.ctx().wallet).toBeNull());
+    // Tab 2 still has auth.me cached as signed in (fresh for 60 s), and its Privy may not have heard of the logout yet.
+    await other.quiet();
+    expect(selected(other)).toBeNull();
     expect(saved()).toBeNull();
   });
 
