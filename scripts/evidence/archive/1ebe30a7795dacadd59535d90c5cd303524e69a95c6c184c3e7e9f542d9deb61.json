@@ -1,0 +1,107 @@
+{
+  "archivedAt": "2026-12-21T21:42:25.136Z",
+  "source": "https://horizon-testnet.stellar.org/transactions/1ebe30a7795dacadd59535d90c5cd303524e69a95c6c184c3e7e9f542d9deb61",
+  "transaction": {
+    "_links": {
+      "self": {
+        "href": "https://horizon-testnet.stellar.org/transactions/1ebe30a7795dacadd59535d90c5cd303524e69a95c6c184c3e7e9f542d9deb61"
+      },
+      "account": {
+        "href": "https://horizon-testnet.stellar.org/accounts/GDCT4NCZUWGRFJTWPR5E6FW4JACGN6WRW7COMT6OF7B3IUEBEBBPXBGM"
+      },
+      "ledger": {
+        "href": "https://horizon-testnet.stellar.org/ledgers/6372926"
+      },
+      "operations": {
+        "href": "https://horizon-testnet.stellar.org/transactions/1ebe30a7795dacadd59535d90c5cd303524e69a95c6c184c3e7e9f542d9deb61/operations{?cursor,limit,order}",
+        "templated": true
+      },
+      "effects": {
+        "href": "https://horizon-testnet.stellar.org/transactions/1ebe30a7795dacadd59535d90c5cd303524e69a95c6c184c3e7e9f542d9deb61/effects{?cursor,limit,order}",
+        "templated": true
+      },
+      "precedes": {
+        "href": "https://horizon-testnet.stellar.org/transactions?order=asc&cursor=27371508749840384"
+      },
+      "succeeds": {
+        "href": "https://horizon-testnet.stellar.org/transactions?order=desc&cursor=27371508749840384"
+      },
+      "transaction": {
+        "href": "https://horizon-testnet.stellar.org/transactions/1ebe30a7795dacadd59535d90c5cd303524e69a95c6c184c3e7e9f542d9deb61"
+      }
+    },
+    "id": "1ebe30a7795dacadd59535d90c5cd303524e69a95c6c184c3e7e9f542d9deb61",
+    "paging_token": "27371508749840384",
+    "successful": true,
+    "hash": "1ebe30a7795dacadd59535d90c5cd303524e69a95c6c184c3e7e9f542d9deb61",
+    "ledger": 6372926,
+    "created_at": "2026-12-21T21:24:47Z",
+    "source_account": "GDCT4NCZUWGRFJTWPR5E6FW4JACGN6WRW7COMT6OF7B3IUEBEBBPXBGM",
+    "source_account_sequence": "26891335701102594",
+    "fee_account": "GDCT4NCZUWGRFJTWPR5E6FW4JACGN6WRW7COMT6OF7B3IUEBEBBPXBGM",
+    "fee_charged": "100",
+    "max_fee": "10000",
+    "operation_count": 1,
+    "envelope_xdr": "AAAAAgAAAADFPjRZpY0SpnZ8ek8W3EgEZvrRt8TmT84vw7RQgSBC+wAAJxAAX4mHAAAAAgAAAAEAAAAAAAAAAAAAAABrKZpEAAAAAAAAAAEAAAAAAAAADgAAAAAAAAAAAvrwgAAAAAIAAAAAAAAAAPRNTLJGZXciWw9BKIWoBQb0XnVodfaGiwici1bGx/u/AAAABQAAAAAAA/SAAAAAAAAAAADFPjRZpY0SpnZ8ek8W3EgEZvrRt8TmT84vw7RQgSBC+wAAAAMAAAABAAAABQAAAAAAA/SAAAAAAAAAAAGBIEL7AAAAQCnkKsDNmDgrUJoJgMx8aOf5E4aR0MMRwma75RZfc//rAFKXI432OnCe0qW2B4aqQmqw6gO3eXpvR1IbPuwU5AI=",
+    "result_xdr": "AAAAAAAAAGQAAAAAAAAAAQAAAAAAAAAOAAAAAAAAAADTucya1Xgns8deDoVUi+I3zbA1xgjtfD+h+EOJNQVAUgAAAAA=",
+    "fee_meta_xdr": "AAAAAgAAAAMAYTzrAAAAAAAAAADFPjRZpY0SpnZ8ek8W3EgEZvrRt8TmT84vw7RQgSBC+wAAABdFe/ccAF+JhwAAAAEAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAADAAAAAABhPOsAAAAAaymSgAAAAAAAAAABAGE+PgAAAAAAAAAAxT40WaWNEqZ2fHpPFtxIBGb60bfE5k/OL8O0UIEgQvsAAAAXRXv2uABfiYcAAAABAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAwAAAAAAYTzrAAAAAGspkoAAAAAA",
+    "memo_type": "none",
+    "signatures": [
+      "KeQqwM2YOCtQmgmAzHxo5/kThpHQwxHCZrvlFl9z/+sAUpcjjfY6cJ7SpbYHhqpCarDqA7d5em9HUhs+7BTkAg=="
+    ],
+    "preconditions": {
+      "timebounds": {
+        "min_time": "0",
+        "max_time": "1797888580"
+      }
+    }
+  },
+  "operations": [
+    {
+      "_links": {
+        "self": {
+          "href": "https://horizon-testnet.stellar.org/operations/27371508749840385"
+        },
+        "transaction": {
+          "href": "https://horizon-testnet.stellar.org/transactions/1ebe30a7795dacadd59535d90c5cd303524e69a95c6c184c3e7e9f542d9deb61"
+        },
+        "effects": {
+          "href": "https://horizon-testnet.stellar.org/operations/27371508749840385/effects"
+        },
+        "succeeds": {
+          "href": "https://horizon-testnet.stellar.org/effects?order=desc&cursor=27371508749840385"
+        },
+        "precedes": {
+          "href": "https://horizon-testnet.stellar.org/effects?order=asc&cursor=27371508749840385"
+        }
+      },
+      "id": "27371508749840385",
+      "paging_token": "27371508749840385",
+      "transaction_successful": true,
+      "source_account": "GDCT4NCZUWGRFJTWPR5E6FW4JACGN6WRW7COMT6OF7B3IUEBEBBPXBGM",
+      "type": "create_claimable_balance",
+      "type_i": 14,
+      "created_at": "2026-12-21T21:24:47Z",
+      "transaction_hash": "1ebe30a7795dacadd59535d90c5cd303524e69a95c6c184c3e7e9f542d9deb61",
+      "sponsor": "GDCT4NCZUWGRFJTWPR5E6FW4JACGN6WRW7COMT6OF7B3IUEBEBBPXBGM",
+      "asset": "native",
+      "amount": "5.0000000",
+      "claimants": [
+        {
+          "destination": "GD2E2TFSIZSXOIS3B5ASRBNIAUDPIXTVNB27NBULBCOIWVWGY7537632",
+          "predicate": {
+            "rel_before": "259200"
+          }
+        },
+        {
+          "destination": "GDCT4NCZUWGRFJTWPR5E6FW4JACGN6WRW7COMT6OF7B3IUEBEBBPXBGM",
+          "predicate": {
+            "not": {
+              "rel_before": "259200"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

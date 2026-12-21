@@ -1,0 +1,101 @@
+{
+  "archivedAt": "2026-12-21T21:42:29.855Z",
+  "source": "https://horizon-testnet.stellar.org/accounts/GD2E2TFSIZSXOIS3B5ASRBNIAUDPIXTVNB27NBULBCOIWVWGY7537632",
+  "account": {
+    "_links": {
+      "self": {
+        "href": "https://horizon-testnet.stellar.org/accounts/GD2E2TFSIZSXOIS3B5ASRBNIAUDPIXTVNB27NBULBCOIWVWGY7537632"
+      },
+      "transactions": {
+        "href": "https://horizon-testnet.stellar.org/accounts/GD2E2TFSIZSXOIS3B5ASRBNIAUDPIXTVNB27NBULBCOIWVWGY7537632/transactions{?cursor,limit,order}",
+        "templated": true
+      },
+      "operations": {
+        "href": "https://horizon-testnet.stellar.org/accounts/GD2E2TFSIZSXOIS3B5ASRBNIAUDPIXTVNB27NBULBCOIWVWGY7537632/operations{?cursor,limit,order}",
+        "templated": true
+      },
+      "payments": {
+        "href": "https://horizon-testnet.stellar.org/accounts/GD2E2TFSIZSXOIS3B5ASRBNIAUDPIXTVNB27NBULBCOIWVWGY7537632/payments{?cursor,limit,order}",
+        "templated": true
+      },
+      "effects": {
+        "href": "https://horizon-testnet.stellar.org/accounts/GD2E2TFSIZSXOIS3B5ASRBNIAUDPIXTVNB27NBULBCOIWVWGY7537632/effects{?cursor,limit,order}",
+        "templated": true
+      },
+      "offers": {
+        "href": "https://horizon-testnet.stellar.org/accounts/GD2E2TFSIZSXOIS3B5ASRBNIAUDPIXTVNB27NBULBCOIWVWGY7537632/offers{?cursor,limit,order}",
+        "templated": true
+      },
+      "trades": {
+        "href": "https://horizon-testnet.stellar.org/accounts/GD2E2TFSIZSXOIS3B5ASRBNIAUDPIXTVNB27NBULBCOIWVWGY7537632/trades{?cursor,limit,order}",
+        "templated": true
+      },
+      "data": {
+        "href": "https://horizon-testnet.stellar.org/accounts/GD2E2TFSIZSXOIS3B5ASRBNIAUDPIXTVNB27NBULBCOIWVWGY7537632/data/{key}",
+        "templated": true
+      }
+    },
+    "id": "GD2E2TFSIZSXOIS3B5ASRBNIAUDPIXTVNB27NBULBCOIWVWGY7537632",
+    "account_id": "GD2E2TFSIZSXOIS3B5ASRBNIAUDPIXTVNB27NBULBCOIWVWGY7537632",
+    "sequence": "27371427145449476",
+    "sequence_ledger": 6372946,
+    "sequence_time": "1797888387",
+    "subentry_count": 2,
+    "last_modified_ledger": 6372950,
+    "last_modified_time": "2026-12-21T21:26:47Z",
+    "thresholds": {
+      "low_threshold": 0,
+      "med_threshold": 0,
+      "high_threshold": 0
+    },
+    "flags": {
+      "auth_required": false,
+      "auth_revocable": false,
+      "auth_immutable": false,
+      "auth_clawback_enabled": false
+    },
+    "balances": [
+      {
+        "balance": "0.0000000",
+        "limit": "922337203685.4775807",
+        "buying_liabilities": "0.0000000",
+        "selling_liabilities": "0.0000000",
+        "last_modified_ledger": 6372913,
+        "is_authorized": true,
+        "is_authorized_to_maintain_liabilities": true,
+        "asset_type": "credit_alphanum4",
+        "asset_code": "EURC",
+        "asset_issuer": "GB3Q6QDZYTHWT7E5PVS3W7FUT5GVAFC5KSZFFLPU25GO7VTC3NM2ZTVO"
+      },
+      {
+        "balance": "0.0000000",
+        "limit": "922337203685.4775807",
+        "buying_liabilities": "0.0000000",
+        "selling_liabilities": "0.0000000",
+        "last_modified_ledger": 6372911,
+        "is_authorized": true,
+        "is_authorized_to_maintain_liabilities": true,
+        "asset_type": "credit_alphanum4",
+        "asset_code": "USDC",
+        "asset_issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+      },
+      {
+        "balance": "10001.9999600",
+        "buying_liabilities": "0.0000000",
+        "selling_liabilities": "0.0000000",
+        "asset_type": "native"
+      }
+    ],
+    "signers": [
+      {
+        "weight": 1,
+        "key": "GD2E2TFSIZSXOIS3B5ASRBNIAUDPIXTVNB27NBULBCOIWVWGY7537632",
+        "type": "ed25519_public_key"
+      }
+    ],
+    "data": {},
+    "num_sponsoring": 0,
+    "num_sponsored": 0,
+    "paging_token": "GD2E2TFSIZSXOIS3B5ASRBNIAUDPIXTVNB27NBULBCOIWVWGY7537632"
+  }
+}
